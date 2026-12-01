@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects</title>
+    <style>
+      :root {
+        --bg: #0f0f14;
+        --card: #17171f;
+        --card-hover: #1f1f2b;
+        --surface: #1d1d28;
+        --border: #23232f;
+        --border-hover: #34344a;
+        --text: #e6e6ef;
+        --muted: #8a8a9c;
+        --accent: #6ea8fe;
+      }
+
+      *, *::before, *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        color-scheme: dark;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        min-block-size: 100dvh;
+        padding-block: clamp(28px, 5vw, 48px);
+        padding-inline: clamp(16px, 4vw, 24px);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      img {
+        display: block;
+        max-inline-size: 100%;
+      }
+
+      header {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        margin-block-end: clamp(28px, 4vw, 40px);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "title lang"
+          "desc  desc";
+        align-items: center;
+        column-gap: 16px;
+        row-gap: 8px;
+      }
+
+      header h1 {
+        grid-area: title;
+        font-size: 28px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      header p {
+        grid-area: desc;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .header-link {
+        color: #b4b4c6;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: #46465c;
+        white-space: nowrap;
+        transition: color 0.16s ease, text-decoration-color 0.16s ease;
+      }
+
+      .header-link:hover,
+      .header-link:focus-visible {
+        color: var(--text);
+        text-decoration-color: currentColor;
+      }
+
+      .lang-switch {
+        grid-area: lang;
+        align-self: center;
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 2px;
+      }
+
+      .lang-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1;
+        padding: 6px 9px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .lang-btn:hover {
+        color: var(--text);
+      }
+
+      .lang-btn[aria-pressed="true"] {
+        background: #282838;
+        color: var(--text);
+      }
+
+      .lang-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+
+      .grid {
+        max-inline-size: 1080px;
+        margin-inline: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: inherit;
+        text-decoration: none;
+        min-inline-size: 0;
+        transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      }
+
+      a.card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-row: span 2;
+        grid-template-rows: auto 1fr;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        overflow: clip;
+      }
+
+      a.card:hover,
+      a.card:focus-visible {
+        background: var(--card-hover);
+        border-color: var(--border-hover);
+        transform: translateY(-3px);
+        outline: none;
+      }
+
+      a.card:focus-visible {
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+
+      .thumb {
+        position: relative;
+        inline-size: 100%;
+        min-inline-size: 0;
+        aspect-ratio: 16 / 10;
+        background: var(--surface);
+        overflow: clip;
+        display: grid;
+        place-items: center;
+      }
+
+      .thumb--padded {
+        padding: 12px;
+        background: radial-gradient(circle at 50% 0%, #242434, #181822 75%);
+      }
+
+      .thumb img {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        object-position: top center;
+      }
+
+      .thumb--padded img {
+        position: relative;
+        inset: auto;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+        object-position: center;
+      }
+
+      .meta {
+        padding: 18px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-inline-size: 0;
+      }
+
+      .title-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-inline-size: 0;
+      }
+
+      .app-icon {
+        inline-size: 40px;
+        block-size: 40px;
+        flex: 0 0 auto;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+      }
+
+      .meta h2 {
+        font-size: 1.0625rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+      }
+
+      .meta p {
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.55;
+      }
+
+      .tags {
+        margin-block-start: auto;
+        padding-block-start: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        font-size: 0.75rem;
+        color: #a6a6ba;
+        background: #1d1d29;
+        border: 1px solid #2a2a3a;
+        padding: 3px 8px;
+        line-height: 1.3;
+      }
+
+      /* ── Featured card: 喜人星球 (stacked deck) ── */
+      .card--featured {
+        grid-column: 1 / -1;
+        container: featured / inline-size;
+      }
+
+      .featured-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        align-items: center;
+        gap: 28px;
+        padding: 28px;
+      }
+
+      .featured-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-inline-size: 0;
+      }
+
+      .featured-meta .title-row {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .featured-meta h2 {
+        font-size: clamp(1.1875rem, 1.08rem + 0.4vw, 1.375rem);
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .badge {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #93e4b2;
+        background: rgb(44 185 104 / 0.12);
+        border: 1px solid rgb(44 185 104 / 0.28);
+        padding: 3px 9px;
+        line-height: 1.3;
+        white-space: nowrap;
+      }
+
+      .featured-meta p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.65;
+        max-inline-size: 46ch;
+      }
+
+      .search-tip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        align-self: flex-start;
+        font-size: 0.8125rem;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border-hover);
+        padding: 6px 12px;
+      }
+
+      .search-tip-dot {
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 50%;
+        background: #2cb968;
+        flex: 0 0 auto;
+      }
+
+      .stack-status {
+        margin-block-start: 8px;
+        padding-block-start: 14px;
+        border-block-start: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .stack-caption-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.8125rem;
+      }
+
+      .stack-caption {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .stack-counter {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .stack-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .stack-nav {
+        display: inline-flex;
+        gap: 6px;
+      }
+
+      .stack-btn {
+        appearance: none;
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border-hover);
+        inline-size: 34px;
+        block-size: 34px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .stack-btn svg {
+        inline-size: 14px;
+        block-size: 14px;
+        display: block;
+      }
+
+      .stack-btn:hover,
+      .stack-btn:focus-visible {
+        background: #282838;
+        border-color: var(--accent);
+        color: #fff;
+        outline: none;
+      }
+
+      .stack-dots {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stack-dot {
+        appearance: none;
+        border: 0;
+        padding: 0;
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 999px;
+        background: #353548;
+        cursor: pointer;
+        transition: inline-size 0.2s ease, background-color 0.2s ease;
+      }
+
+      .stack-dot:hover {
+        background: #5b5b7a;
+      }
+
+      .stack-dot[aria-current="true"] {
+        inline-size: 22px;
+        background: var(--accent);
+      }
+
+      .stack-dot:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ── Interactive stacked deck (栈式) ── */
+      .stack-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        padding-block: 12px 26px;
+        padding-inline: 12px 62px;
+        min-inline-size: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .card-stack {
+        position: relative;
+        inline-size: min(300px, 100%);
+        aspect-ratio: 3 / 4;
+        touch-action: pan-y;
+        cursor: pointer;
+        outline: none;
+      }
+
+      .card-stack:focus-visible .stack-card[data-pos="0"] {
+        box-shadow: 0 0 0 2px var(--accent), 0 18px 40px rgb(0 0 0 / 0.55);
+      }
+
+      .stack-card {
+        --pos: 0;
+        --tx: calc(var(--pos) * 14px);
+        --ty: calc(var(--pos) * 7px);
+        --rot: calc(var(--pos) * 1.4deg);
+        --sc: calc(1 - var(--pos) * 0.042);
+
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+        overflow: clip;
+        background: var(--surface);
+        box-shadow:
+          0 2px 6px rgb(0 0 0 / 0.25),
+          0 16px 36px rgb(0 0 0 / 0.45);
+        transform-origin: 50% 85%;
+        transform: translate3d(var(--tx), var(--ty), 0) scale(var(--sc)) rotate(var(--rot));
+        opacity: clamp(0.18, calc(1 - var(--pos) * 0.16), 1);
+        z-index: calc(10 - var(--pos));
+        transition:
+          transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.32s ease,
+          box-shadow 0.25s ease;
+        will-change: transform;
+      }
+
+      .stack-card[data-pos="0"] {
+        cursor: grab;
+      }
+
+      .stack-card[data-pos="0"]:active {
+        cursor: grabbing;
+      }
+
+      .stack-card.is-dragging {
+        transition: none;
+      }
+
+      .stack-card.is-leaving {
+        transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1), opacity 0.26s ease;
+        opacity: 0;
+      }
+
+      .stack-card img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        -webkit-user-drag: none;
+      }
+
+      .stack-card-label {
+        position: absolute;
+        inset-block-end: 10px;
+        inset-inline-start: 10px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #f4f4fa;
+        background: rgb(15 15 20 / 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        padding: 3px 8px;
+        border-radius: 999px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        pointer-events: none;
+      }
+
+      .stack-card[data-pos="0"] .stack-card-label {
+        opacity: 1;
+      }
+
+      /* Container query: featured card switches cleanly from horizontal split to vertical */
+      @container featured (inline-size < 700px) {
+        .featured-body {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 20px 18px 24px;
+          gap: 24px;
+        }
+
+        .stack-stage {
+          padding-block: 4px 26px;
+          padding-inline: 12px 46px;
+        }
+
+        .card-stack {
+          inline-size: min(260px, 74vw);
+        }
+
+        .stack-card {
+          --tx: calc(var(--pos) * 9px);
+          --ty: calc(var(--pos) * 5px);
+          --rot: calc(var(--pos) * 1.1deg);
+        }
+      }
+
+      /* Viewport breakpoint for the 2-column project grid */
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 16px;
+        }
+
+        a.card {
+          grid-row: auto;
+          grid-template-rows: auto auto;
+        }
+
+        .meta {
+          padding: 16px 18px 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card,
+        .stack-card,
+        .stack-dot,
+        .stack-btn,
+        .lang-btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Projects</h1>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button class="lang-btn" type="button" data-lang="zh" aria-pressed="true">中</button>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <p>Tools, extensions, and apps I've built. <a class="header-link" href="https://github.com/ndyag" target="_blank" rel="noopener">More on GitHub →</a></p>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="https://chromewebstore.google.com/detail/bilibili-video-summarizer/faplgngpnafefbbjokponjpcaphlhcpc" target="_blank" rel="noopener">
+        <div class="thumb">
+          <img
+            src="./bilibili-video-summarizer/bilibili_video_summarizer.webp"
+            alt="Bilibili Video Summarizer 扩展界面，展示视频总览与分段时间戳总结"
+            width="640"
+            height="400"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </div>
+        <div class="meta">
+          <div class="title-row">
+            <img
+              class="app-icon"
+              src="./bilibili-video-summarizer/icon.webp"
+              alt=""
+              width="40"
+              height="40"
+              decoding="async"
+            >
+            <h2>Bilibili Video Summarizer</h2>
+          </div>
+          <p data-i18n="bvsDesc">基于 Chrome 内置 AI 模型 API，在浏览器本地将 B 站视频字幕总结为结构化概览与可跳转时间戳。</p>
+          <div class="tags">
+            <span class="tag" data-i18n="bvsTag">Chrome 扩展</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="card" href="https://github.com/ndyag/bookmark-agent" target="_blank" rel="noopener">
+        <div class="thumb thumb--padded">
+          <img
+            src="./bookmark-agent-screenshot.webp"
+            alt="bookmark-agent 界面，左侧为自动分类的收藏卡片，右侧为 AI 对话检索助手"
+            width="640"
+            height="416"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </div>
+        <div class="meta">
+          <div class="title-row">
+            <h2>bookmark-agent</h2>
+          </div>
+          <p data-i18n="baDesc">AI 收藏夹整理与对话助手，自动归类、搜索并问答检索你在 X 和小红书上的收藏内容。</p>
+          <div class="tags">
+            <span class="tag">AI Agent</span>
+          </div>
+        </div>
+      </a>
+
+      <article class="card card--featured" aria-labelledby="haha-planet-title">
+        <div class="featured-body">
+          <div class="featured-meta">
+            <div class="title-row">
+              <h2 id="haha-planet-title">喜人星球</h2>
+              <span class="badge" data-i18n="hpBadge">微信小程序</span>
+            </div>
+            <p data-i18n="hpDesc">面向喜剧爱好者的微信小程序——按演员、小队、社团回顾作品，发现同台最多的搭档，收录喜人综艺与播客，并支持一键跳转播放。</p>
+            <div class="search-tip">
+              <span class="search-tip-dot" aria-hidden="true"></span>
+              <span data-i18n="hpSearchTip">微信小程序搜索「喜人星球」</span>
+            </div>
+
+            <div class="stack-status">
+              <div class="stack-caption-row">
+                <span class="stack-caption" id="stack-caption" aria-live="polite">Cover · 作品回顾与喜人主页</span>
+                <span class="stack-counter" id="stack-counter">1 / 6</span>
+              </div>
+              <div class="stack-controls">
+                <div class="stack-nav">
+                  <button class="stack-btn" type="button" id="stack-prev" aria-label="上一张截图">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M10.5 3.25 5.75 8l4.75 4.75"/>
+                    </svg>
+                  </button>
+                  <button class="stack-btn" type="button" id="stack-next" aria-label="下一张截图">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5.5 3.25 10.25 8 5.5 12.75"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="stack-dots" id="stack-dots" role="tablist" aria-label="选择截图"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack-stage">
+            <div
+              class="card-stack"
+              id="haha-stack"
+              tabindex="0"
+              role="region"
+              aria-roledescription="card stack"
+              aria-label="喜人星球截图"
+            >
+              <figure class="stack-card" data-index="0" data-pos="0" data-label="Cover" data-caption-zh="作品回顾与喜人主页" data-caption-en="Sketch archive &amp; comedian profiles">
+                <img src="./haha-planet/01-cover.webp" alt="喜人星球封面：小程序搜索喜人星球与首页作品回顾" width="360" height="480" decoding="async">
+                <span class="stack-card-label">Cover</span>
+              </figure>
+              <figure class="stack-card" data-index="1" data-pos="1" data-label="Feature 1" data-caption-zh="按喜人、小队、社团回顾作品" data-caption-en="Browse by comedian, duo, or troupe">
+                <img src="./haha-planet/02-cover.webp" alt="喜人星球功能 1：按喜人、小队、社团回顾作品" width="360" height="480" loading="lazy" fetchpriority="low" decoding="async">
+                <span class="stack-card-label">Feature 1</span>
+              </figure>
+              <figure class="stack-card" data-index="2" data-pos="2" data-label="Feature 2" data-caption-zh="一键跳转腾讯视频播放" data-caption-en="One-tap jump to Tencent Video playback">
+                <img src="./haha-planet/03-cover.webp" alt="喜人星球功能 2：一键跳转播放" width="360" height="480" loading="lazy" fetchpriority="low" decoding="async">
+                <span class="stack-card-label">Feature 2</span>
+              </figure>
+              <figure class="stack-card" data-index="3" data-pos="3" data-label="Feature 3" data-caption-zh="特辑更新与主题分类" data-caption-en="Curated specials &amp; topic tags">
+                <img src="./haha-planet/04-promo.webp" alt="喜人星球功能 3：特辑更新与主题标签" width="360" height="480" loading="lazy" fetchpriority="low" decoding="async">
+                <span class="stack-card-label">Feature 3</span>
+              </figure>
+              <figure class="stack-card" data-index="4" data-pos="4" data-label="Feature 4" data-caption-zh="查看同台最多的搭档" data-caption-en="Discover frequent stage partners">
+                <img src="./haha-planet/05-promo.webp" alt="喜人星球功能 4：查看同台搭档" width="360" height="480" loading="lazy" fetchpriority="low" decoding="async">
+                <span class="stack-card-label">Feature 4</span>
+              </figure>
+              <figure class="stack-card" data-index="5" data-pos="5" data-label="Feature 5" data-caption-zh="收录喜人综艺与播客" data-caption-en="Variety shows &amp; podcasts directory">
+                <img src="./haha-planet/06-promo.webp" alt="喜人星球功能 5：收录综艺与播客" width="360" height="480" loading="lazy" fetchpriority="low" decoding="async">
+                <span class="stack-card-label">Feature 5</span>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <script>
+      (() => {
+        const I18N = {
+          zh: {
+            htmlLang: 'zh-CN',
+            bvsDesc: '基于 Chrome 内置 AI 模型 API，在浏览器本地将 B 站视频字幕总结为结构化概览与可跳转时间戳。',
+            bvsTag: 'Chrome 扩展',
+            baDesc: 'AI 收藏夹整理与对话助手，自动归类、搜索并问答检索你在 X 和小红书上的收藏内容。',
+            hpBadge: '微信小程序',
+            hpDesc: '面向喜剧爱好者的微信小程序——按演员、小队、社团回顾作品，发现同台最多的搭档，收录喜人综艺与播客，并支持一键跳转播放。',
+            hpSearchTip: '微信小程序搜索「喜人星球」',
+            prevLabel: '上一张截图',
+            nextLabel: '下一张截图',
+            dotsLabel: '选择截图',
+            stackLabel: '喜人星球截图',
+          },
+          en: {
+            htmlLang: 'en',
+            bvsDesc: "Powered by Chrome's built-in AI API — summarizes Bilibili video subtitles on-device into structured overviews and clickable timestamps.",
+            bvsTag: 'Chrome Extension',
+            baDesc: 'AI-powered bookmark manager and chat agent for organizing, searching, and querying saved posts from X and Xiaohongshu.',
+            hpBadge: 'WeChat Mini Program',
+            hpDesc: 'A WeChat Mini Program for Chinese sketch comedy fans — browse sketches by comedian, duo, or troupe, discover frequent stage partners, explore variety shows & podcasts, and jump straight to playback.',
+            hpSearchTip: 'Search "喜人星球" in WeChat Mini Programs',
+            prevLabel: 'Previous screenshot',
+            nextLabel: 'Next screenshot',
+            dotsLabel: 'Choose screenshot',
+            stackLabel: '喜人星球 screenshots',
+          },
+        };
+
+        const stack = document.getElementById('haha-stack');
+        const cards = Array.from(stack.querySelectorAll('.stack-card'));
+        const dotsWrap = document.getElementById('stack-dots');
+        const captionEl = document.getElementById('stack-caption');
+        const counterEl = document.getElementById('stack-counter');
+        const prevBtn = document.getElementById('stack-prev');
+        const nextBtn = document.getElementById('stack-next');
+        const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
+        const i18nNodes = Array.from(document.querySelectorAll('[data-i18n]'));
+
+        const total = cards.length;
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        let lang = 'zh';
+        let current = 0;
+        let throwTimer = 0;
+
+        function getCaption(card) {
+          return lang === 'en' ? card.dataset.captionEn : card.dataset.captionZh;
+        }
+
+        // Build dot buttons
+        const dots = cards.map((card, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'stack-dot';
+          btn.setAttribute('role', 'tab');
+          btn.addEventListener('click', () => goTo(i));
+          dotsWrap.appendChild(btn);
+          return btn;
+        });
+
+        function render() {
+          cards.forEach((card, i) => {
+            const pos = (i - current + total) % total;
+            card.dataset.pos = String(pos);
+            card.style.setProperty('--pos', String(pos));
+            card.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+            card.classList.remove('is-dragging', 'is-leaving');
+            card.style.transform = '';
+          });
+          dots.forEach((dot, i) => {
+            const active = i === current;
+            dot.setAttribute('aria-current', active ? 'true' : 'false');
+            dot.setAttribute('aria-selected', active ? 'true' : 'false');
+            dot.setAttribute('aria-label', `${cards[i].dataset.label}: ${getCaption(cards[i])}`);
+          });
+          const activeCard = cards[current];
+          captionEl.textContent = `${activeCard.dataset.label} · ${getCaption(activeCard)}`;
+          counterEl.textContent = `${current + 1} / ${total}`;
+        }
+
+        function setLang(nextLang) {
+          lang = nextLang === 'en' ? 'en' : 'zh';
+          const dict = I18N[lang];
+          document.documentElement.lang = dict.htmlLang;
+          i18nNodes.forEach((el) => {
+            const key = el.dataset.i18n;
+            if (dict[key] !== undefined) el.textContent = dict[key];
+          });
+          prevBtn.setAttribute('aria-label', dict.prevLabel);
+          nextBtn.setAttribute('aria-label', dict.nextLabel);
+          dotsWrap.setAttribute('aria-label', dict.dotsLabel);
+          stack.setAttribute('aria-label', dict.stackLabel);
+          langButtons.forEach((btn) => {
+            btn.setAttribute('aria-pressed', btn.dataset.lang === lang ? 'true' : 'false');
+          });
+          render();
+        }
+
+        langButtons.forEach((btn) => {
+          btn.addEventListener('click', () => setLang(btn.dataset.lang));
+        });
+
+        function goTo(index) {
+          clearTimeout(throwTimer);
+          throwTimer = 0;
+          current = (index + total) % total;
+          render();
+        }
+
+        function step(delta, animateThrow = false) {
+          if (throwTimer) {
+            goTo(current + delta);
+            return;
+          }
+          if (!animateThrow || reducedMotion.matches) {
+            goTo(current + delta);
+            return;
+          }
+          const topCard = cards[current];
+          topCard.classList.add('is-leaving');
+          const dir = delta > 0 ? -1 : 1;
+          topCard.style.transform = `translate3d(${dir * 96}px, -14px, 0) rotate(${dir * 8}deg) scale(0.96)`;
+          throwTimer = setTimeout(() => goTo(current + delta), 180);
+        }
+
+        prevBtn.addEventListener('click', () => step(-1));
+        nextBtn.addEventListener('click', () => step(1, true));
+
+        stack.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            step(1, true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            step(-1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            goTo(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            goTo(total - 1);
+          }
+        });
+
+        // Pointer drag / swipe + tap-to-advance
+        let dragging = false;
+        let pointerId = null;
+        let downTarget = null;
+        let startX = 0;
+        let startY = 0;
+        let dx = 0;
+        let lockedAxis = null;
+
+        stack.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          const topCard = cards[current];
+          dragging = true;
+          pointerId = e.pointerId;
+          downTarget = e.target;
+          startX = e.clientX;
+          startY = e.clientY;
+          dx = 0;
+          lockedAxis = null;
+          stack.setPointerCapture(pointerId);
+          topCard.classList.add('is-dragging');
+        });
+
+        stack.addEventListener('pointermove', (e) => {
+          if (!dragging || e.pointerId !== pointerId) return;
+          const mx = e.clientX - startX;
+          const my = e.clientY - startY;
+          if (!lockedAxis && (Math.abs(mx) > 6 || Math.abs(my) > 6)) {
+            lockedAxis = Math.abs(mx) >= Math.abs(my) ? 'x' : 'y';
+          }
+          if (lockedAxis !== 'x') return;
+          dx = mx;
+          const topCard = cards[current];
+          topCard.style.transform = `translate3d(${dx}px, ${Math.min(0, -Math.abs(dx) * 0.06)}px, 0) rotate(${dx * 0.045}deg)`;
+        });
+
+        function finishPointer(e, cancelled = false) {
+          if (!dragging || e.pointerId !== pointerId) return;
+          dragging = false;
+          try { stack.releasePointerCapture(pointerId); } catch {}
+          pointerId = null;
+          const topCard = cards[current];
+          topCard.classList.remove('is-dragging');
+
+          if (cancelled) {
+            topCard.style.transform = '';
+            return;
+          }
+
+          if (lockedAxis === 'x' && Math.abs(dx) > 48) {
+            step(dx < 0 ? 1 : -1, true);
+          } else if (lockedAxis === null && Math.abs(dx) < 8) {
+            const clickedCard = downTarget && downTarget.closest('.stack-card');
+            if (clickedCard && clickedCard !== topCard) {
+              goTo(Number(clickedCard.dataset.index));
+            } else {
+              step(1, true);
+            }
+          } else {
+            topCard.style.transform = '';
+          }
+        }
+
+        stack.addEventListener('pointerup', (e) => finishPointer(e, false));
+        stack.addEventListener('pointercancel', (e) => finishPointer(e, true));
+
+        setLang('zh');
+      })();
+    </script>
+  </body>
+</html>
