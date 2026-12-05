@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="color-scheme" content="dark">
+		<title>下雨天接人</title>
+		<style>
+:root {
+	color-scheme: dark;
+	--spring-soft: linear(0, .011, .043 2.5%, .165 6%, .34 10.5%, .65 19%, .855 27%, .962 34%, 1.015 41%, 1.03 47%, 1.022 55%, 1.006 68%, .999 82%, 1);
+}
+
+*, *::before, *::after {
+	box-sizing: border-box;
+}
+
+html, body {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: grid;
+	place-items: center;
+	color: #cbd5e1;
+	background-color: #0f141e;
+	font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+	line-height: 1.65;
+	padding: 1.5rem 1rem;
+}
+
+main {
+	width: 100%;
+	display: grid;
+	place-items: center;
+}
+
+.game-stage {
+	position: relative;
+	height: 50vh;
+	height: 50dvh;
+	min-height: 360px;
+	min-width: 640px;
+	max-width: 100%;
+	aspect-ratio: 16 / 9;
+	background-color: #090d14;
+	border: 1px solid #263244;
+	border-radius: 8px;
+	overflow: hidden;
+	box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+	touch-action: none;
+}
+
+@media (max-width: 672px) {
+	.game-stage {
+		width: 100%;
+		height: auto;
+		min-width: 320px;
+		min-height: 180px;
+	}
+}
+
+#canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	image-rendering: pixelated;
+	image-rendering: crisp-edges;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#canvas:focus-visible {
+	outline: 2px solid #f59e0b;
+	outline-offset: -2px;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 12%;
+	width: 56%;
+	margin: 0 auto;
+	accent-color: #f59e0b;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #f8fafc;
+	line-height: 1.4;
+	margin: 0 1.5rem;
+	overflow: hidden;
+	padding: 0.85rem 1rem;
+	text-align: center;
+	z-index: 1;
+	font-size: 0.9rem;
+}
+
+.corner-btn {
+	position: fixed;
+	top: 1rem;
+	right: 1rem;
+	z-index: 10;
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: #e2e8f0;
+	cursor: pointer;
+	background: rgba(38, 46, 62, 0.72);
+	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.35);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+	-webkit-tap-highlight-color: transparent;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.corner-btn:hover {
+	background: rgba(56, 67, 88, 0.85);
+	color: #ffffff;
+}
+
+.corner-btn:focus-visible {
+	outline: 2px solid #7dd3fc;
+	outline-offset: 2px;
+}
+
+.corner-btn svg {
+	width: 1.125rem;
+	height: 1.125rem;
+}
+
+.info-dialog {
+	width: min(24rem, calc(100vw - 2rem));
+	max-height: calc(100dvh - 3rem);
+	overflow: auto;
+	margin: auto;
+	padding: 1.2rem 1.35rem 1.3rem;
+	border: 0;
+	border-radius: 0.75rem;
+	color: #cbd5e1;
+	background: rgba(24, 30, 44, 0.9);
+	box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 20px 48px -12px rgba(0, 0, 0, 0.65);
+	-webkit-backdrop-filter: blur(22px) saturate(1.4);
+	backdrop-filter: blur(22px) saturate(1.4);
+}
+
+@supports (corner-shape: squircle) {
+	.info-dialog {
+		corner-shape: squircle;
+		border-radius: 0.95rem;
+	}
+}
+
+.info-dialog:modal {
+	overscroll-behavior: contain;
+}
+
+.info-dialog::backdrop {
+	background: rgba(5, 8, 15, 0.56);
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.info-dialog {
+		transition: opacity 0.2s ease, scale 0.28s var(--spring-soft), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+		opacity: 0;
+		scale: 0.96;
+	}
+
+	.info-dialog[open] {
+		opacity: 1;
+		scale: 1;
+	}
+
+	@starting-style {
+		.info-dialog[open] {
+			opacity: 0;
+			scale: 0.96;
+		}
+	}
+}
+
+.dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+}
+
+.info-dialog h1 {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: #f8fafc;
+	line-height: 1.3;
+	letter-spacing: 0.02em;
+}
+
+.dialog-close {
+	all: unset;
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 50%;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	color: #cbd5e1;
+	opacity: 0.7;
+	transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.dialog-close:hover {
+	opacity: 1;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.dialog-close:focus-visible {
+	outline: 2px solid #7dd3fc;
+	outline-offset: 2px;
+	opacity: 1;
+}
+
+.dialog-close svg {
+	width: 1rem;
+	height: 1rem;
+}
+
+.info-dialog h2 {
+	margin: 0.85rem 0 0.35rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: #94a3b8;
+}
+
+.info-dialog p {
+	margin: 0.45rem 0;
+	font-size: 0.875rem;
+}
+
+.info-dialog ul {
+	margin: 0.25rem 0 0.75rem;
+	padding-left: 1.2rem;
+	font-size: 0.875rem;
+}
+
+.info-dialog li + li {
+	margin-top: 0.25rem;
+}
+
+.info-dialog a {
+	color: #7dd3fc;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.info-dialog a:hover {
+	color: #bae6fd;
+}
+
+.info-dialog cite {
+	font-style: normal;
+}
+
+.ending-note {
+	color: #fde68a;
+}
+
+.fanwork-footer {
+	margin-top: 0.9rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.1);
+	font-size: 0.75rem;
+	color: #94a3b8;
+	line-height: 1.5;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<main>
+			<section class="game-stage" id="game-stage" aria-label="游戏画面">
+				<canvas id="canvas" tabindex="0">
+					您的浏览器不支持 Canvas，请升级或更换现代浏览器。
+				</canvas>
+
+				<noscript>
+					您的浏览器未启用 JavaScript，无法运行游戏。
+				</noscript>
+
+				<div id="status">
+					<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="" width="800" height="600">
+					<progress id="status-progress"></progress>
+					<div id="status-notice"></div>
+				</div>
+			</section>
+		</main>
+
+		<button class="corner-btn" type="button" id="info-btn" commandfor="info-dialog" command="show-modal" aria-haspopup="dialog" aria-controls="info-dialog" aria-label="游戏说明">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M8.6 8.2C8.9 5.9 10.6 4.5 12.6 4.5C14.8 4.5 16.4 5.9 16.4 7.9C16.4 9.5 15.5 10.6 13.9 11.6C12.7 12.3 12 13.1 12 14.6V15.3"/>
+				<circle cx="12" cy="19.1" r="1.05" fill="currentColor" stroke="none"/>
+			</svg>
+		</button>
+
+		<dialog class="info-dialog" id="info-dialog" closedby="any" aria-labelledby="info-title">
+			<div class="dialog-head">
+				<h1 id="info-title">下雨天接人</h1>
+				<button class="dialog-close" type="button" id="info-close" commandfor="info-dialog" command="close" aria-label="关闭说明" autofocus>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+						<path d="M6 6l12 12M18 6 6 18"/>
+					</svg>
+				</button>
+			</div>
+			<p>
+				灵感来源：<a href="https://www.bilibili.com/bangumi/play/ep109694" target="_blank" rel="noopener noreferrer"><cite>《蜡笔小新》第一季 465</cite></a>
+			</p>
+			<h2>操作</h2>
+			<ul>
+				<li>用雨伞挡住小轿车的水花</li>
+				<li>「动感跳跃」躲过大水浪，但要小心水坑</li>
+			</ul>
+			<p class="ending-note">除了原版的故事结尾，还加了特别的结局，玩玩看吧！</p>
+			<footer class="fanwork-footer">
+				本作为<cite>《蜡笔小新》</cite>非营利同人作品，仅供交流。
+			</footer>
+		</dialog>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1013724,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const stage = document.getElementById('game-stage');
+	const canvas = document.getElementById('canvas');
+	const infoBtn = document.getElementById('info-btn');
+	const infoClose = document.getElementById('info-close');
+	const infoDialog = document.getElementById('info-dialog');
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	// Invoker Commands fallback for older browsers without native commandfor/command support
+	if (!('commandForElement' in HTMLButtonElement.prototype)) {
+		infoBtn.addEventListener('click', function () {
+			if (!infoDialog.open) {
+				infoDialog.showModal();
+			}
+		});
+		infoClose.addEventListener('click', function () {
+			if (infoDialog.open) {
+				infoDialog.close();
+			}
+		});
+	}
+
+	// Light-dismiss fallback for browsers without native closedby="any" (e.g. Safari)
+	if (!('closedBy' in HTMLDialogElement.prototype)) {
+		const isOutside = function (event, dialog) {
+			const r = dialog.getBoundingClientRect();
+			return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+		};
+		let pressedOutside = false;
+		infoDialog.addEventListener('pointerdown', function (event) {
+			pressedOutside = isOutside(event, infoDialog);
+		});
+		infoDialog.addEventListener('pointerup', function (event) {
+			if (pressedOutside && isOutside(event, infoDialog)) {
+				infoDialog.close();
+			}
+			pressedOutside = false;
+		});
+	}
+
+	function syncCanvasResolution() {
+		const rect = stage.getBoundingClientRect();
+		const dpr = Math.max(1, window.devicePixelRatio || 1);
+		const targetW = Math.max(320, Math.round(rect.width * dpr));
+		const targetH = Math.max(180, Math.round(rect.height * dpr));
+		if (canvas.width !== targetW || canvas.height !== targetH) {
+			canvas.width = targetW;
+			canvas.height = targetH;
+		}
+	}
+
+	syncCanvasResolution();
+	if (typeof ResizeObserver !== 'undefined') {
+		const ro = new ResizeObserver(syncCanvasResolution);
+		ro.observe(stage);
+	}
+	window.addEventListener('resize', syncCanvasResolution);
+
+	const blockedGameKeys = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar']);
+	window.addEventListener('keydown', function (event) {
+		if (document.activeElement === canvas && blockedGameKeys.has(event.key)) {
+			event.preventDefault();
+		}
+	}, { passive: false });
+
+	canvas.addEventListener('pointerdown', function () {
+		if (document.activeElement !== canvas) {
+			canvas.focus({ preventScroll: true });
+		}
+	});
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+			syncCanvasResolution();
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
