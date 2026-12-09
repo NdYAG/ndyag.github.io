@@ -807,6 +807,7 @@
       }
 
       .carousel-track {
+        position: relative;
         display: flex;
         inline-size: 100%;
         block-size: 100%;
@@ -1801,20 +1802,24 @@
 
         function scrollToSlide(targetIdx) {
           const wrapped = ((targetIdx % total) + total) % total;
-          pendingTarget = wrapped;
-          setMarkerUI(wrapped);
           const slide = slideEls[wrapped];
           const slideCenter = slide.offsetLeft + slide.clientWidth / 2;
           const targetScrollLeft = slideCenter - track.clientWidth / 2;
-          track.scrollBy({
-            left: targetScrollLeft - track.scrollLeft,
+          setMarkerUI(wrapped);
+          if (Math.abs(targetScrollLeft - track.scrollLeft) < 1) {
+            pendingTarget = null;
+            return;
+          }
+          pendingTarget = wrapped;
+          track.scrollTo({
+            left: targetScrollLeft,
             behavior: reducedMotion.matches ? 'auto' : 'smooth',
           });
         }
 
         function onSettled() {
-          const idx = pendingTarget !== null ? pendingTarget : nearestSlideIndex();
           pendingTarget = null;
+          const idx = nearestSlideIndex();
           setMarkerUI(idx);
           if (idx !== settledIndex) {
             settledIndex = idx;
