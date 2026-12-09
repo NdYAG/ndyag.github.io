@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#f5f6f9">
-    <title>Projects</title>
+    <meta name="theme-color" content="#ffffff">
+    <title>Projects — Tools, games, &amp; apps</title>
     <style>
       :root {
-        --bg: #f5f6f9;
-        --card: #ffffff;
-        --surface: #f1f3f7;
-        --border: #e2e5ec;
-        --border-hover: #c8cddb;
-        --text: #1b1c22;
-        --muted: #626773;
-        --accent: #2f6feb;
-        --shadow-sm: 0 1px 2px rgb(20 24 40 / 0.05);
-        --shadow-md: 0 12px 30px -20px rgb(20 24 40 / 0.45);
+        --surface-light: #ffffff;
+        --surface-hover: #f8fbff;
+        --text-primary: #1e1919;
+        --text-muted: #736c64;
+        --accent-blue: #0061fe;
+        --annotation: #5f9dff;
+        --hairline: #c5dbff;
+
+        --font-display: "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+        --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
       }
 
       *, *::before, *::after {
@@ -28,17 +28,16 @@
 
       html {
         color-scheme: light;
+        background: var(--surface-light);
       }
 
       body {
-        background: var(--bg);
-        color: var(--text);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--surface-light);
+        color: var(--text-primary);
+        font-family: var(--font-body);
         min-block-size: 100dvh;
-        padding-block: clamp(28px, 5vw, 48px);
-        padding-inline: clamp(16px, 4vw, 24px);
-        line-height: 1.5;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
       img {
@@ -46,1406 +45,606 @@
         max-inline-size: 100%;
       }
 
-      header {
-        max-inline-size: 1080px;
-        margin-inline: auto;
-        margin-block-end: clamp(28px, 4vw, 40px);
+      /* ── Architectural Blueprint Grid Shell ──
+         Columns: [left rail] [col 1] [col 2] [col 3] [right rail]
+         Vertical guide lines lock to line 2 (left axis), line 4 (shared 2/3 axis), and line 5 (right axis). */
+      .page-grid {
+        position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-          "title lang"
-          "desc  desc";
-        align-items: center;
-        column-gap: 16px;
-        row-gap: 8px;
+        min-block-size: 100dvh;
+        inline-size: 100%;
+        grid-template-columns:
+          minmax(clamp(96px, 11vw, 180px), 1fr)
+          repeat(3, minmax(0, 328px))
+          minmax(clamp(96px, 11vw, 180px), 1fr);
+        grid-template-rows:
+          clamp(72px, 13dvh, 148px)
+          auto
+          clamp(64px, 6.5vw, 88px)
+          auto
+          minmax(clamp(96px, 18dvh, 220px), 1fr);
       }
 
-      header h1 {
-        grid-area: title;
-        font-size: 28px;
-        font-weight: 650;
-        letter-spacing: -0.02em;
-        line-height: 1.2;
+      /* ── Structural Guide Lines (1px blueprint hairline) ── */
+      .guide-v {
+        grid-row: 1 / -1;
+        inline-size: 1px;
+        block-size: 100%;
+        background: var(--hairline);
+        pointer-events: none;
+        z-index: 2;
       }
 
-      header p {
-        grid-area: desc;
-        color: var(--muted);
-        font-size: 15px;
+      .guide-v--left  { grid-column: 2; justify-self: start; }
+      .guide-v--split { grid-column: 4; justify-self: start; }
+      .guide-v--right { grid-column: 5; justify-self: start; }
+
+      .guide-h {
+        block-size: 1px;
+        inline-size: 100%;
+        background: var(--hairline);
+        pointer-events: none;
+        z-index: 2;
       }
 
-      .header-link {
-        color: var(--muted);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        text-decoration-color: var(--border-hover);
-        white-space: nowrap;
-        transition: color 0.16s ease, text-decoration-color 0.16s ease;
+      /* Full-bleed horizontal guides (primary band boundaries) */
+      .guide-h--title-top {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        align-self: start;
       }
 
-      .header-link:hover,
-      .header-link:focus-visible {
-        color: var(--text);
-        text-decoration-color: currentColor;
+      /* Segmented horizontal guide under title (stops cleanly at the shared 2/3 axis) */
+      .guide-h--title-bot {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        align-self: end;
       }
 
-      .lang-switch {
-        grid-area: lang;
-        align-self: center;
+      .guide-h--grid-top {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        align-self: start;
+      }
+
+      .guide-h--grid-bot {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        align-self: end;
+      }
+
+      /* ── Left-rail Blue Annotation ("Projects") ── */
+      .section-annotation {
+        grid-column: 1;
+        grid-row: 2;
         justify-self: end;
-        display: inline-flex;
-        align-items: center;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        padding: 2px;
-      }
-
-      .lang-btn {
-        appearance: none;
-        border: 0;
-        background: transparent;
-        color: var(--muted);
-        font: inherit;
-        font-size: 0.75rem;
+        align-self: start;
+        padding-inline-end: 18px;
+        padding-block-start: 11px;
+        font-size: 12px;
+        line-height: 20px;
         font-weight: 500;
-        line-height: 1;
-        padding: 6px 9px;
-        cursor: pointer;
-        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        color: var(--annotation);
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        user-select: none;
       }
 
-      .lang-btn:hover {
-        color: var(--text);
+      /* ── Hero Heading (snapped directly to top, left, and segmented bottom guides) ── */
+      .hero-heading {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        padding-inline-end: 24px;
       }
 
-      .lang-btn[aria-pressed="true"] {
-        background: var(--card);
-        color: var(--text);
-        box-shadow: var(--shadow-sm);
+      .hero-heading h1 {
+        font-family: var(--font-display);
+        font-size: clamp(2.125rem, 1.35rem + 2.15vw, 3.125rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.028em;
+        color: var(--text-primary);
+        text-wrap: balance;
       }
 
-      .lang-btn:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: -1px;
-      }
-
-      .grid {
-        max-inline-size: 1080px;
-        margin-inline: auto;
+      /* ── Equal 1:1 Square Project Grid (3×2 on desktop) ── */
+      .projects-grid {
+        grid-column: 2 / 5;
+        grid-row: 4;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
+        /* Explicit fallback followed by subgrid so cells lock onto parent guide tracks */
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: subgrid;
       }
 
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow-sm);
+      .project-cell {
+        position: relative;
+        container: cell / inline-size;
+        aspect-ratio: 1 / 1;
+        display: grid;
+        place-items: center;
+        padding: 13% 10% 18%;
+        background: var(--surface-light);
         color: inherit;
         text-decoration: none;
         min-inline-size: 0;
-        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      }
-
-      a.card {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        grid-row: span 2;
-        grid-template-rows: auto 1fr;
-        grid-template-rows: subgrid;
-        row-gap: 0;
         overflow: clip;
+        transition: background-color 0.2s ease;
       }
 
-      a.card:hover,
-      a.card:focus-visible {
-        border-color: var(--border-hover);
-        box-shadow: var(--shadow-md);
-        transform: translateY(-3px);
-        outline: none;
+      .project-cell--empty {
+        pointer-events: none;
       }
 
-      a.card:focus-visible {
-        box-shadow: 0 0 0 2px var(--accent), var(--shadow-md);
+      /* Local internal vertical divider between col 1 and col 2 only (avoids double borders with global guides) */
+      .project-cell:nth-child(3n + 2) {
+        border-inline-start: 1px solid var(--hairline);
       }
 
-      .thumb {
-        position: relative;
-        inline-size: 100%;
-        min-inline-size: 0;
-        aspect-ratio: 16 / 10;
-        background: var(--surface);
-        overflow: clip;
-        display: grid;
-        place-items: center;
+      /* Local internal horizontal divider between row 1 and row 2 */
+      .project-cell:nth-child(n + 4) {
+        border-block-start: 1px solid var(--hairline);
       }
 
-      .thumb--padded {
-        padding: 12px;
-        background: radial-gradient(circle at 50% 0%, #ffffff, #eceef4 75%);
-      }
-
-      .thumb img {
-        position: absolute;
-        inset: 0;
-        inline-size: 100%;
-        block-size: 100%;
-        object-fit: cover;
-        object-position: top center;
-      }
-
-      .thumb--padded img {
-        position: relative;
-        inset: auto;
-        inline-size: 100%;
-        block-size: 100%;
-        object-fit: contain;
-        object-position: center;
-      }
-
-      .meta {
-        padding: 18px 20px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-inline-size: 0;
-      }
-
-      .title-row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-inline-size: 0;
-      }
-
-      .app-icon {
-        inline-size: 40px;
-        block-size: 40px;
-        flex: 0 0 auto;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgb(20 24 40 / 0.16);
-      }
-
-      .meta h2 {
-        font-size: 1.0625rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        line-height: 1.3;
-      }
-
-      .meta p {
-        color: var(--muted);
-        font-size: 0.875rem;
-        line-height: 1.55;
-      }
-
-      .tags {
-        margin-block-start: auto;
-        padding-block-start: 6px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .tag {
-        font-size: 0.75rem;
-        color: #4c5160;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        padding: 3px 8px;
-        line-height: 1.3;
-      }
-
-      /* ── Featured card: 喜人星球 (card swap stack) ── */
-      .card--featured {
-        grid-column: 1 / -1;
-        container: featured / inline-size;
-      }
-
-      .featured-body {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-        align-items: center;
-        gap: 28px;
-        padding: 28px;
-      }
-
-      .featured-meta {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        min-inline-size: 0;
-      }
-
-      .featured-meta .title-row {
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      .featured-meta h2 {
-        font-size: clamp(1.1875rem, 1.08rem + 0.4vw, 1.375rem);
-        font-weight: 650;
-        letter-spacing: -0.01em;
-      }
-
-      .badge {
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: #16794a;
-        background: rgb(22 163 74 / 0.1);
-        border: 1px solid rgb(22 163 74 / 0.26);
-        padding: 3px 9px;
-        line-height: 1.3;
-        white-space: nowrap;
-      }
-
-      .featured-meta p {
-        color: var(--muted);
-        font-size: 0.9rem;
-        line-height: 1.65;
-        max-inline-size: 46ch;
-      }
-
-      .search-tip {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        align-self: flex-start;
-        font-size: 0.8125rem;
-        color: var(--text);
-        background: var(--surface);
-        border: 1px solid var(--border-hover);
-        padding: 6px 12px;
-      }
-
-      .search-tip-dot {
-        inline-size: 8px;
-        block-size: 8px;
-        border-radius: 50%;
-        background: #16a34a;
-        flex: 0 0 auto;
-      }
-
-      .stack-status {
-        margin-block-start: 8px;
-        padding-block-start: 14px;
-        border-block-start: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .stack-caption-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12px;
-        font-size: 0.8125rem;
-      }
-
-      .stack-caption {
-        color: var(--text);
-        font-weight: 500;
-      }
-
-      .stack-counter {
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-
-      .stack-controls {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-
-      .stack-nav {
-        display: inline-flex;
-        gap: 6px;
-      }
-
-      .stack-btn {
-        appearance: none;
-        background: var(--card);
-        color: var(--text);
-        border: 1px solid var(--border-hover);
-        inline-size: 34px;
-        block-size: 34px;
-        display: grid;
-        place-items: center;
+      a.project-cell {
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
       }
 
-      .stack-btn svg {
-        inline-size: 14px;
-        block-size: 14px;
-        display: block;
+      @media (hover: hover) {
+        .project-cell:not(.project-cell--empty):hover {
+          background: var(--surface-hover);
+        }
+
+        .project-cell:hover .cell-label {
+          color: var(--accent-blue);
+        }
+
+        .project-cell:hover .shot-frame,
+        .project-cell:hover .shot-media,
+        .project-cell:hover .shot-window {
+          transform: translateY(-2px);
+        }
+
+        .project-cell:hover .flat-stack__sheet--left {
+          transform: translate(-3px, 1px);
+        }
+
+        .project-cell:hover .flat-stack__sheet--right {
+          transform: translate(3px, -1px);
+        }
+
+        .project-cell:hover .flat-stack__sheet--front {
+          transform: translateY(-2px);
+        }
       }
 
-      .stack-btn:hover,
-      .stack-btn:focus-visible {
-        background: var(--surface);
-        border-color: var(--accent);
-        color: var(--accent);
-        outline: none;
-      }
-
-      .stack-dots {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .stack-dot {
-        appearance: none;
-        border: 0;
-        padding: 0;
-        inline-size: 8px;
-        block-size: 8px;
-        border-radius: 999px;
-        background: #d0d5e0;
-        cursor: pointer;
-        transition: inline-size 0.2s ease, background-color 0.2s ease;
-      }
-
-      .stack-dot:hover {
-        background: #a6adbd;
-      }
-
-      .stack-dot[aria-current="true"] {
-        inline-size: 22px;
-        background: var(--accent);
-      }
-
-      .stack-dot:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-
-      /* ── Card swap stack (3D depth + skew, front card drops to the back) ── */
-      .stack-stage {
-        position: relative;
-        display: grid;
-        place-items: center;
-        min-inline-size: 0;
-        padding-block: 4px;
-      }
-
-      .swap {
-        /* geometry — read by JS to compute the stage bounds */
-        --swap-w: 264px;
-        --swap-h: 352px;
-        --swap-dx: 52px;
-        --swap-dy: 40px;
-        --swap-dz: 84px;
-        --swap-skew: 5;
-        --swap-visible: 4;
-        --swap-radius: 18px;
-        --swap-pad: 32px;
-        --swap-hover-spread: 0.12;
-        /* light theme tokens */
-        --swap-tile: linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%);
-        --swap-tile-edge: rgb(24 24 27 / 0.08);
-        --swap-tile-highlight: rgb(255 255 255 / 1);
-        --swap-shadow: 0 30px 60px -28px rgb(24 24 27 / 0.35), 0 10px 24px -14px rgb(24 24 27 / 0.2);
-        --swap-ink: #27272a;
-        --swap-badge: rgb(24 24 27 / 0.05);
-        --swap-shade: #ffffff;
-
-        position: relative;
-        inline-size: 100%;
-        max-inline-size: 520px;
-        z-index: 1;
-        outline: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-
-      .swap-sizer {
-        max-block-size: 100%;
-        overflow: hidden;
-        pointer-events: none;
-      }
-
-      .swap-sizer > span {
-        display: block;
-        inline-size: 100%;
-        max-inline-size: var(--swap-stage-w);
-        aspect-ratio: var(--swap-ratio);
-      }
-
-      .swap-stage {
-        position: absolute;
-        inset-block-start: 50%;
-        inset-inline-start: 50%;
-        inline-size: var(--swap-stage-w);
-        block-size: var(--swap-stage-h);
-        perspective: 900px;
-        transform: translate(-50%, -50%);
-        pointer-events: none;
-      }
-
-      .swap-slot {
-        position: absolute;
-        inset-block-start: var(--swap-oy);
-        inset-inline-start: var(--swap-ox);
-        inline-size: var(--swap-w);
-        block-size: var(--swap-h);
-        margin: calc(var(--swap-h) / -2) 0 0 calc(var(--swap-w) / -2);
-        border-radius: var(--swap-radius);
-        overflow: hidden;
-        isolation: isolate;
-        background: var(--swap-tile);
-        box-shadow: var(--swap-shadow);
-        pointer-events: auto;
-        user-select: none;
-        -webkit-user-select: none;
-        /* keep vertical page scrolling on touch, horizontal swipes drive the deck */
-        touch-action: pan-y;
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
-        will-change: transform, opacity;
-      }
-
-      .swap-slot img {
-        position: absolute;
-        inset: 0;
-        inline-size: 100%;
-        block-size: 100%;
-        object-fit: cover;
-        object-position: top center;
-        pointer-events: none;
-        user-select: none;
-        -webkit-user-drag: none;
-      }
-
-      .swap-rim {
-        position: absolute;
-        inset: 0;
-        z-index: 2;
-        border-radius: inherit;
-        box-shadow:
-          inset 0 0 0 1px var(--swap-tile-edge),
-          inset 0 1px 0 var(--swap-tile-highlight);
-        pointer-events: none;
-      }
-
-      .swap-shade {
-        position: absolute;
-        inset: 0;
+      .project-cell:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: -2px;
         z-index: 3;
-        border-radius: inherit;
-        background: var(--swap-shade);
-        opacity: 0;
-        pointer-events: none;
       }
 
-      .swap-label {
+      /* ── Single-image Project Thumbnails ── */
+      .cell-visual {
+        inline-size: 100%;
+        block-size: 100%;
+        display: grid;
+        place-items: center;
+        min-inline-size: 0;
+        min-block-size: 0;
+      }
+
+      /* White-surface UI screenshot: crisp hairline edge + soft paper elevation */
+      .shot-frame {
+        inline-size: 92%;
+        aspect-ratio: 16 / 10;
+        background: #ffffff;
+        border: 1px solid rgb(30 25 25 / 0.08);
+        border-radius: 5px;
+        overflow: clip;
+        box-shadow:
+          0 1px 2px rgb(30 25 25 / 0.06),
+          0 10px 26px -12px rgb(30 25 25 / 0.18);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .shot-frame img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        object-position: top center;
+      }
+
+      /* Full-bleed colorful game/media screenshot */
+      .shot-media {
+        inline-size: 92%;
+        aspect-ratio: 1280 / 718;
+        border-radius: 4px;
+        overflow: clip;
+        box-shadow:
+          0 1px 2px rgb(30 25 25 / 0.08),
+          0 10px 26px -12px rgb(30 25 25 / 0.22);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .shot-media img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+      }
+
+      /* Screenshot that already includes its own window chrome & soft outer shadow */
+      .shot-window {
+        inline-size: 100%;
+        block-size: auto;
+        max-block-size: 100%;
+        object-fit: contain;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* ── Flat Orthographic Layered Stack (喜人星球) ──
+         Zero perspective / zero skew / zero rotation — purely vertical overlapping sheets,
+         matching Dropbox Framework's marketing-brochure.pdf visual language. */
+      .flat-stack {
+        position: relative;
+        inline-size: 86%;
+        block-size: 96%;
+        max-inline-size: 230px;
+        max-block-size: 224px;
+      }
+
+      .flat-stack__sheet {
         position: absolute;
-        z-index: 4;
-        inset-block-end: 10px;
-        inset-inline-start: 10px;
-        font-size: 0.6875rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-        text-transform: uppercase;
-        color: var(--swap-ink);
-        background: rgb(255 255 255 / 0.86);
-        border: 1px solid var(--swap-tile-edge);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        padding: 3px 8px;
-        border-radius: 999px;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-        pointer-events: none;
+        aspect-ratio: 3 / 4;
+        block-size: 84%;
+        inline-size: auto;
+        background: #ffffff;
+        border: 1px solid rgb(30 25 25 / 0.08);
+        border-radius: 3px;
+        overflow: clip;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .swap-slot[data-front] .swap-label {
-        opacity: 1;
+      .flat-stack__sheet img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        object-position: top center;
       }
 
-      .swap:focus-visible .swap-slot[data-front] {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
+      /* Back-left layer (03-cover: pink lower accent peeks out on the left) */
+      .flat-stack__sheet--left {
+        inset-inline-start: 2%;
+        inset-block-start: 11%;
+        z-index: 1;
+        box-shadow:
+          0 1px 2px rgb(30 25 25 / 0.06),
+          0 8px 18px -10px rgb(30 25 25 / 0.16);
       }
 
-      /* Container query: featured card switches cleanly from horizontal split to vertical */
-      @container featured (inline-size < 700px) {
-        .featured-body {
+      /* Back-right layer (02-cover: warm yellow badge peeks out on the top-right) */
+      .flat-stack__sheet--right {
+        inset-inline-end: 2%;
+        inset-block-start: 14%;
+        z-index: 2;
+        box-shadow:
+          0 1px 2px rgb(30 25 25 / 0.06),
+          0 10px 22px -10px rgb(30 25 25 / 0.18);
+      }
+
+      /* Front-center hero layer (01-cover: title + green accent, cleanly overlapping both) */
+      .flat-stack__sheet--front {
+        inset-inline: 0;
+        inset-block-start: 3%;
+        margin-inline: auto;
+        z-index: 3;
+        box-shadow:
+          0 1px 3px rgb(30 25 25 / 0.08),
+          0 14px 30px -12px rgb(30 25 25 / 0.26);
+      }
+
+      /* ── Bottom-left Blueprint Cell Label ── */
+      .cell-label {
+        position: absolute;
+        inset-inline-start: 14px;
+        inset-block-end: 9px;
+        inset-inline-end: 14px;
+        font-size: 12px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--annotation);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color 0.18s ease;
+      }
+
+      /* ── Subtle Bottom Annotation Link (in the open breathing band) ── */
+      .footer-note {
+        grid-column: 2 / 5;
+        grid-row: 5;
+        align-self: start;
+        justify-self: end;
+        padding-block-start: 16px;
+        padding-inline-end: 14px;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--annotation);
+        text-decoration: none;
+        transition: color 0.18s ease;
+      }
+
+      .footer-link:hover,
+      .footer-link:focus-visible {
+        color: var(--accent-blue);
+        outline: none;
+      }
+
+      .footer-link:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* ── Responsive: Tablet (≤ 860px, 2×2 equal square grid) ── */
+      @media (max-width: 860px) {
+        .page-grid {
+          grid-template-columns:
+            minmax(84px, 10vw)
+            repeat(2, minmax(0, 1fr))
+            minmax(24px, 6vw);
+          grid-template-rows:
+            clamp(48px, 9dvh, 96px)
+            auto
+            56px
+            auto
+            minmax(80px, 1fr);
+        }
+
+        .guide-v--left  { grid-column: 2; justify-self: start; }
+        .guide-v--split { grid-column: 3; justify-self: start; }
+        .guide-v--right { grid-column: 4; justify-self: start; }
+
+        .hero-heading {
+          grid-column: 2 / 4;
+        }
+
+        .guide-h--title-bot {
+          grid-column: 2 / 4;
+        }
+
+        .projects-grid {
+          grid-column: 2 / 4;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: subgrid;
+        }
+
+        .project-cell:nth-child(3n + 2) {
+          border-inline-start: 0;
+        }
+
+        .project-cell:nth-child(n + 3) {
+          border-block-start: 1px solid var(--hairline);
+        }
+
+        .project-cell--empty {
+          display: none;
+        }
+
+        .footer-note {
+          grid-column: 2 / 4;
+        }
+      }
+
+      /* ── Responsive: Mobile (≤ 560px) ── */
+      @media (max-width: 560px) {
+        .page-grid {
+          grid-template-columns:
+            24px
+            minmax(0, 1fr)
+            24px;
+          grid-template-rows:
+            44px
+            auto
+            auto
+            48px
+            auto
+            minmax(64px, 1fr);
+        }
+
+        .guide-v--left  { grid-column: 2; justify-self: start; }
+        .guide-v--split { display: none; }
+        .guide-v--right { grid-column: 3; justify-self: start; }
+
+        .section-annotation {
+          grid-column: 2;
+          grid-row: 2;
+          justify-self: start;
+          padding-inline-end: 0;
+          padding-block: 0 10px;
+          padding-inline-start: 12px;
+        }
+
+        .guide-h--title-top {
+          grid-row: 3;
+        }
+
+        .guide-h--title-bot {
+          grid-column: 1 / -1;
+          grid-row: 3;
+        }
+
+        .hero-heading {
+          grid-column: 2;
+          grid-row: 3;
+          padding-inline: 12px;
+        }
+
+        .guide-h--grid-top,
+        .guide-h--grid-bot {
+          grid-row: 5;
+        }
+
+        .projects-grid {
+          grid-column: 2;
+          grid-row: 5;
           grid-template-columns: minmax(0, 1fr);
-          padding: 20px 14px 24px;
-          gap: 20px;
         }
 
-        .swap {
-          --swap-w: 214px;
-          --swap-h: 285px;
-          --swap-dx: 34px;
-          --swap-dy: 26px;
-          --swap-dz: 64px;
-          --swap-radius: 16px;
-          --swap-pad: 16px;
-        }
-      }
-
-      /* Viewport breakpoint for the 2-column project grid */
-      @media (max-width: 720px) {
-        .grid {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 16px;
+        .project-cell:nth-child(n + 2) {
+          border-block-start: 1px solid var(--hairline);
         }
 
-        a.card {
-          grid-row: auto;
-          grid-template-rows: auto auto;
-        }
-
-        .meta {
-          padding: 16px 18px 18px;
+        .footer-note {
+          grid-column: 2;
+          grid-row: 6;
+          padding-inline-end: 12px;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .card,
-        .stack-dot,
-        .stack-btn,
-        .lang-btn {
+        .project-cell,
+        .cell-label,
+        .shot-frame,
+        .shot-media,
+        .shot-window,
+        .flat-stack__sheet,
+        .footer-link {
           transition: none;
         }
       }
     </style>
   </head>
   <body>
-    <header>
-      <h1>Projects</h1>
-      <div class="lang-switch" role="group" aria-label="Language switch">
-        <button class="lang-btn" type="button" data-lang="zh" aria-pressed="true">中</button>
-        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
-      </div>
-      <p>Tools, extensions, and apps I've built. <a class="header-link" href="https://github.com/ndyag" target="_blank" rel="noopener">More on GitHub →</a></p>
-    </header>
+    <div class="page-grid">
+      <!-- Continuous vertical blueprint guides -->
+      <div class="guide-v guide-v--left" aria-hidden="true"></div>
+      <div class="guide-v guide-v--split" aria-hidden="true"></div>
+      <div class="guide-v guide-v--right" aria-hidden="true"></div>
 
-    <main class="grid">
-      <a class="card" href="https://chromewebstore.google.com/detail/bilibili-video-summarizer/faplgngpnafefbbjokponjpcaphlhcpc" target="_blank" rel="noopener">
-        <div class="thumb">
-          <img
-            src="./bilibili-video-summarizer/bilibili_video_summarizer.webp"
-            alt="Bilibili Video Summarizer 扩展界面，展示视频总览与分段时间戳总结"
-            width="640"
-            height="400"
-            fetchpriority="high"
-            decoding="async"
-          >
-        </div>
-        <div class="meta">
-          <div class="title-row">
+      <!-- Horizontal blueprint guides (primary full-bleed + secondary segmented under title) -->
+      <div class="guide-h guide-h--title-top" aria-hidden="true"></div>
+      <div class="guide-h guide-h--title-bot" aria-hidden="true"></div>
+      <div class="guide-h guide-h--grid-top" aria-hidden="true"></div>
+      <div class="guide-h guide-h--grid-bot" aria-hidden="true"></div>
+
+      <!-- Left-rail section annotation -->
+      <p class="section-annotation">Projects</p>
+
+      <!-- Main heading -->
+      <header class="hero-heading">
+        <h1>Tools, games,<br>&amp; apps</h1>
+      </header>
+
+      <!-- Equal 1:1 square gallery -->
+      <main class="projects-grid" aria-label="Projects">
+        <a
+          class="project-cell"
+          href="https://chromewebstore.google.com/detail/bilibili-video-summarizer/faplgngpnafefbbjokponjpcaphlhcpc"
+          target="_blank"
+          rel="noopener"
+        >
+          <div class="cell-visual">
+            <div class="shot-frame">
+              <img
+                src="./bilibili-video-summarizer/bilibili_video_summarizer.webp"
+                alt="Bilibili Video Summarizer 扩展界面，展示视频总览与分段时间戳总结"
+                width="640"
+                height="400"
+                fetchpriority="high"
+                decoding="async"
+              >
+            </div>
+          </div>
+          <span class="cell-label">Bilibili Video Summarizer</span>
+        </a>
+
+        <a
+          class="project-cell"
+          href="https://github.com/ndyag/bookmark-agent"
+          target="_blank"
+          rel="noopener"
+        >
+          <div class="cell-visual">
             <img
-              class="app-icon"
-              src="./bilibili-video-summarizer/icon.webp"
-              alt=""
-              width="40"
-              height="40"
+              class="shot-window"
+              src="./bookmark-agent-screenshot.webp"
+              alt="bookmark-agent 界面，左侧为自动分类的收藏卡片，右侧为 AI 对话检索助手"
+              width="640"
+              height="416"
+              fetchpriority="high"
               decoding="async"
             >
-            <h2>Bilibili Video Summarizer</h2>
           </div>
-          <p data-i18n="bvsDesc">基于 Chrome 内置 AI 模型 API，在浏览器本地将 B 站视频字幕总结为结构化概览与可跳转时间戳。</p>
-          <div class="tags">
-            <span class="tag" data-i18n="bvsTag">Chrome 扩展</span>
-          </div>
-        </div>
-      </a>
+          <span class="cell-label">bookmark-agent</span>
+        </a>
 
-      <a class="card" href="https://github.com/ndyag/bookmark-agent" target="_blank" rel="noopener">
-        <div class="thumb thumb--padded">
-          <img
-            src="./bookmark-agent-screenshot.webp"
-            alt="bookmark-agent 界面，左侧为自动分类的收藏卡片，右侧为 AI 对话检索助手"
-            width="640"
-            height="416"
-            fetchpriority="high"
-            decoding="async"
-          >
-        </div>
-        <div class="meta">
-          <div class="title-row">
-            <h2>bookmark-agent</h2>
-          </div>
-          <p data-i18n="baDesc">AI 收藏夹整理与对话助手，自动归类、搜索并问答检索你在 X 和小红书上的收藏内容。</p>
-          <div class="tags">
-            <span class="tag">AI Agent</span>
-          </div>
-        </div>
-      </a>
-
-      <article class="card card--featured" aria-labelledby="haha-planet-title">
-        <div class="featured-body">
-          <div class="featured-meta">
-            <div class="title-row">
-              <h2 id="haha-planet-title">喜人星球</h2>
-              <span class="badge" data-i18n="hpBadge">微信小程序</span>
-            </div>
-            <p data-i18n="hpDesc">面向喜剧爱好者的微信小程序——按演员、小队、社团回顾作品，发现同台最多的搭档，收录喜人综艺与播客，并支持一键跳转播放。</p>
-            <div class="search-tip">
-              <span class="search-tip-dot" aria-hidden="true"></span>
-              <span data-i18n="hpSearchTip">微信小程序搜索「喜人星球」</span>
-            </div>
-
-            <div class="stack-status">
-              <div class="stack-caption-row">
-                <span class="stack-caption" id="stack-caption" aria-live="polite">Cover · 作品回顾与喜人主页</span>
-                <span class="stack-counter" id="stack-counter">1 / 6</span>
+        <article class="project-cell" aria-label="喜人星球">
+          <div class="cell-visual">
+            <div class="flat-stack" aria-label="喜人星球多张界面截图堆叠预览">
+              <div class="flat-stack__sheet flat-stack__sheet--left">
+                <img
+                  src="./haha-planet/03-cover.webp"
+                  alt="喜人星球一键跳转播放界面"
+                  width="360"
+                  height="480"
+                  decoding="async"
+                >
               </div>
-              <div class="stack-controls">
-                <div class="stack-nav">
-                  <button class="stack-btn" type="button" id="stack-prev" aria-label="上一张截图">
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M10.5 3.25 5.75 8l4.75 4.75"/>
-                    </svg>
-                  </button>
-                  <button class="stack-btn" type="button" id="stack-next" aria-label="下一张截图">
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M5.5 3.25 10.25 8 5.5 12.75"/>
-                    </svg>
-                  </button>
-                </div>
-                <div class="stack-dots" id="stack-dots" role="tablist" aria-label="选择截图"></div>
+              <div class="flat-stack__sheet flat-stack__sheet--right">
+                <img
+                  src="./haha-planet/02-cover.webp"
+                  alt="喜人星球按喜人、小队、社团回顾作品界面"
+                  width="360"
+                  height="480"
+                  decoding="async"
+                >
+              </div>
+              <div class="flat-stack__sheet flat-stack__sheet--front">
+                <img
+                  src="./haha-planet/01-cover.webp"
+                  alt="喜人星球封面：小程序搜索喜人星球与首页作品回顾"
+                  width="360"
+                  height="480"
+                  fetchpriority="high"
+                  decoding="async"
+                >
               </div>
             </div>
           </div>
+          <span class="cell-label">喜人星球</span>
+        </article>
 
-          <div class="stack-stage">
-            <div
-              class="swap"
-              id="haha-stack"
-              tabindex="0"
-              role="region"
-              aria-roledescription="carousel"
-              aria-label="喜人星球截图"
-            >
-              <div class="swap-sizer" aria-hidden="true"><span></span></div>
-              <div class="swap-stage">
-                <div class="swap-slot" data-swap-index="0" data-label="Cover" data-caption-zh="作品回顾与喜人主页" data-caption-en="Sketch archive &amp; comedian profiles">
-                  <img src="./haha-planet/01-cover.webp" alt="喜人星球封面：小程序搜索喜人星球与首页作品回顾" width="360" height="480" draggable="false" decoding="async">
-                  <span class="swap-rim" aria-hidden="true"></span>
-                  <span class="swap-shade" aria-hidden="true"></span>
-                  <span class="swap-label">Cover</span>
-                </div>
-                <div class="swap-slot" data-swap-index="1" data-label="Feature 1" data-caption-zh="按喜人、小队、社团回顾作品" data-caption-en="Browse by comedian, duo, or troupe">
-                  <img src="./haha-planet/02-cover.webp" alt="喜人星球功能 1：按喜人、小队、社团回顾作品" width="360" height="480" draggable="false" loading="lazy" decoding="async">
-                  <span class="swap-rim" aria-hidden="true"></span>
-                  <span class="swap-shade" aria-hidden="true"></span>
-                  <span class="swap-label">Feature 1</span>
-                </div>
-                <div class="swap-slot" data-swap-index="2" data-label="Feature 2" data-caption-zh="一键跳转腾讯视频播放" data-caption-en="One-tap jump to Tencent Video playback">
-                  <img src="./haha-planet/03-cover.webp" alt="喜人星球功能 2：一键跳转播放" width="360" height="480" draggable="false" loading="lazy" decoding="async">
-                  <span class="swap-rim" aria-hidden="true"></span>
-                  <span class="swap-shade" aria-hidden="true"></span>
-                  <span class="swap-label">Feature 2</span>
-                </div>
-                <div class="swap-slot" data-swap-index="3" data-label="Feature 3" data-caption-zh="特辑更新与主题分类" data-caption-en="Curated specials &amp; topic tags">
-                  <img src="./haha-planet/04-promo.webp" alt="喜人星球功能 3：特辑更新与主题标签" width="360" height="480" draggable="false" loading="lazy" decoding="async">
-                  <span class="swap-rim" aria-hidden="true"></span>
-                  <span class="swap-shade" aria-hidden="true"></span>
-                  <span class="swap-label">Feature 3</span>
-                </div>
-                <div class="swap-slot" data-swap-index="4" data-label="Feature 4" data-caption-zh="查看同台最多的搭档" data-caption-en="Discover frequent stage partners">
-                  <img src="./haha-planet/05-promo.webp" alt="喜人星球功能 4：查看同台搭档" width="360" height="480" draggable="false" loading="lazy" decoding="async">
-                  <span class="swap-rim" aria-hidden="true"></span>
-                  <span class="swap-shade" aria-hidden="true"></span>
-                  <span class="swap-label">Feature 4</span>
-                </div>
-                <div class="swap-slot" data-swap-index="5" data-label="Feature 5" data-caption-zh="收录喜人综艺与播客" data-caption-en="Variety shows &amp; podcasts directory">
-                  <img src="./haha-planet/06-promo.webp" alt="喜人星球功能 5：收录综艺与播客" width="360" height="480" draggable="false" loading="lazy" decoding="async">
-                  <span class="swap-rim" aria-hidden="true"></span>
-                  <span class="swap-shade" aria-hidden="true"></span>
-                  <span class="swap-label">Feature 5</span>
-                </div>
-              </div>
+        <a class="project-cell" href="/crayon_shinchan">
+          <div class="cell-visual">
+            <div class="shot-media">
+              <img
+                src="./shinchan_errands.webp"
+                alt="下雨天接人：像素风蜡笔小新网页小游戏标题画面"
+                width="1280"
+                height="718"
+                fetchpriority="high"
+                decoding="async"
+              >
             </div>
           </div>
-        </div>
-      </article>
-    </main>
+          <span class="cell-label">下雨天接人</span>
+        </a>
 
-    <script>
-      (() => {
-        const I18N = {
-          zh: {
-            htmlLang: 'zh-CN',
-            bvsDesc: '基于 Chrome 内置 AI 模型 API，在浏览器本地将 B 站视频字幕总结为结构化概览与可跳转时间戳。',
-            bvsTag: 'Chrome 扩展',
-            baDesc: 'AI 收藏夹整理与对话助手，自动归类、搜索并问答检索你在 X 和小红书上的收藏内容。',
-            hpBadge: '微信小程序',
-            hpDesc: '面向喜剧爱好者的微信小程序——按演员、小队、社团回顾作品，发现同台最多的搭档，收录喜人综艺与播客，并支持一键跳转播放。',
-            hpSearchTip: '微信小程序搜索「喜人星球」',
-            prevLabel: '上一张截图',
-            nextLabel: '下一张截图',
-            dotsLabel: '选择截图',
-            stackLabel: '喜人星球截图',
-          },
-          en: {
-            htmlLang: 'en',
-            bvsDesc: "Powered by Chrome's built-in AI API — summarizes Bilibili video subtitles on-device into structured overviews and clickable timestamps.",
-            bvsTag: 'Chrome Extension',
-            baDesc: 'AI-powered bookmark manager and chat agent for organizing, searching, and querying saved posts from X and Xiaohongshu.',
-            hpBadge: 'WeChat Mini Program',
-            hpDesc: 'A WeChat Mini Program for Chinese sketch comedy fans — browse sketches by comedian, duo, or troupe, discover frequent stage partners, explore variety shows & podcasts, and jump straight to playback.',
-            hpSearchTip: 'Search "喜人星球" in WeChat Mini Programs',
-            prevLabel: 'Previous screenshot',
-            nextLabel: 'Next screenshot',
-            dotsLabel: 'Choose screenshot',
-            stackLabel: '喜人星球 screenshots',
-          },
-        };
+        <div class="project-cell project-cell--empty" aria-hidden="true"></div>
+        <div class="project-cell project-cell--empty" aria-hidden="true"></div>
+      </main>
 
-        const root = document.getElementById('haha-stack');
-        const stage = root.querySelector('.swap-stage');
-        const slots = Array.from(root.querySelectorAll('.swap-slot'));
-        const dotsWrap = document.getElementById('stack-dots');
-        const captionEl = document.getElementById('stack-caption');
-        const counterEl = document.getElementById('stack-counter');
-        const prevBtn = document.getElementById('stack-prev');
-        const nextBtn = document.getElementById('stack-next');
-        const langButtons = Array.from(document.querySelectorAll('.lang-btn'));
-        const i18nNodes = Array.from(document.querySelectorAll('[data-i18n]'));
-
-        const count = slots.length;
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-        let lang = 'zh';
-
-        /* ── Card swap: spring-driven 3D stack (ported from the CardSwap design) ── */
-        const PERSPECTIVE = 900;
-        const TAU = Math.PI * 2;
-        const STEP = 1 / 240;
-        const AXES = ['x', 'y', 'z', 'r', 'p'];
-        const LEFT = { x: -1, y: 0 };
-        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-        const stackBounds = ({ width, height, dx, dy, depth, skew, visible, hoverSpread, pad }) => {
-          const slope = Math.tan((skew * Math.PI) / 180);
-          const spread = 1 + Math.max(0, hoverSpread);
-          let minX = Infinity;
-          let maxX = -Infinity;
-          let minY = Infinity;
-          let maxY = -Infinity;
-          for (let i = 0; i < visible; i++) {
-            const scale = PERSPECTIVE / (PERSPECTIVE + i * depth);
-            for (const u of [-width / 2, width / 2]) {
-              for (const v of [-height / 2, height / 2]) {
-                const x = (i * dx * spread + u) * scale;
-                const y = (-i * dy * spread + v + u * slope) * scale;
-                minX = Math.min(minX, x);
-                maxX = Math.max(maxX, x);
-                minY = Math.min(minY, y);
-                maxY = Math.max(maxY, y);
-              }
-            }
-          }
-          return {
-            width: Math.ceil(maxX - minX + pad * 2),
-            height: Math.ceil(maxY - minY + pad * 2),
-            originX: pad - minX,
-            originY: pad - minY,
-          };
-        };
-
-        // Geometry lives in CSS custom properties so container queries can restyle it.
-        const readSettings = () => {
-          const cs = getComputedStyle(root);
-          const num = (name, fallback) => {
-            const value = parseFloat(cs.getPropertyValue(name));
-            return Number.isFinite(value) ? value : fallback;
-          };
-          const width = Math.max(40, num('--swap-w', 264));
-          const height = Math.max(40, num('--swap-h', 352));
-          const dx = num('--swap-dx', 52);
-          const dy = num('--swap-dy', 40);
-          const depth = Math.max(0, num('--swap-dz', 84));
-          const skew = num('--swap-skew', 5);
-          const visible = clamp(Math.round(num('--swap-visible', 4)), 1, Math.max(1, count));
-          const hoverSpread = Math.max(0, num('--swap-hover-spread', 0.12));
-          const pad = Math.max(0, num('--swap-pad', 32));
-          const bounds = stackBounds({ width, height, dx, dy, depth, skew, visible, hoverSpread, pad });
-          root.style.setProperty('--swap-stage-w', `${bounds.width}px`);
-          root.style.setProperty('--swap-stage-h', `${bounds.height}px`);
-          root.style.setProperty('--swap-ox', `${bounds.originX}px`);
-          root.style.setProperty('--swap-oy', `${bounds.originY}px`);
-          root.style.setProperty('--swap-ratio', `${bounds.width} / ${bounds.height}`);
-          return {
-            width,
-            height,
-            dx,
-            dy,
-            depth,
-            skew,
-            visible,
-            hoverSpread,
-            bounds,
-            speed: 1,
-            bounce: 0.35,
-            parallax: 0.5,
-            dim: 0.5,
-          };
-        };
-
-        let settings = readSettings();
-
-        const deck = slots.map((el, index) => ({
-          el,
-          shade: el.querySelector('.swap-shade'),
-          index,
-          pos: index,
-          from: index,
-          hold: 0,
-          nudge: 0,
-          phase: 'rest',
-          dir: { x: 0, y: 1 },
-          tilt: 0,
-          top: 0,
-          under: false,
-          x: 0,
-          y: 0,
-          z: 0,
-          r: 0,
-          p: index,
-          v: { x: 0, y: 0, z: 0, r: 0, p: 0 },
-        }));
-
-        const state = {
-          order: deck.map((card) => card.index),
-          raf: 0,
-          last: 0,
-          queue: [],
-          layers: 0,
-          scale: 1,
-          hovered: false,
-          overCard: false,
-          drag: null,
-          spread: 0,
-          spreadV: 0,
-          px: 0,
-          py: 0,
-          pvx: 0,
-          pvy: 0,
-          tx: 0,
-          ty: 0,
-          dragged: false,
-        };
-
-        const slot = (position, s) => {
-          const q = Math.min(position, s.visible);
-          const spread = 1 + state.spread;
-          return { x: q * s.dx * spread, y: -q * s.dy * spread, z: -q * s.depth, r: 0, p: q };
-        };
-
-        const clearance = (s, dir) => Math.abs(dir.x) * s.width + Math.abs(dir.y) * s.height + 12;
-
-        const targetOf = (card, s, time) => {
-          if (card.phase === 'exit' || card.phase === 'enter') {
-            // both phases travel sideways along card.dir: the front card leaves to the
-            // left, and the previous card comes back in from the left
-            const base = slot(0, s);
-            const reach = clearance(s, card.dir) * 1.3;
-            const exiting = card.phase === 'exit';
-            return {
-              x: base.x + card.dir.x * reach,
-              y: base.y + card.dir.y * reach,
-              z: base.z,
-              r: exiting ? card.tilt : 0,
-              p: exiting ? 0 : card.p,
-            };
-          }
-          const position = (time < card.hold ? card.from : card.pos) + card.nudge;
-          return slot(Math.max(0, position), s);
-        };
-
-        const layerOf = (card) => {
-          if (card.top) return 1000 + card.top;
-          if (card.under) return 1;
-          return 10 + (count - card.pos) * 2;
-        };
-
-        const write = (card, s) => {
-          const { el, shade } = card;
-          if (!el) return;
-          el.style.transform = `translate3d(${card.x.toFixed(2)}px, ${card.y.toFixed(2)}px, ${card.z.toFixed(2)}px) rotate(${card.r.toFixed(3)}deg) skewY(${s.skew}deg)`;
-          el.style.zIndex = String(layerOf(card));
-          let fade = clamp(s.visible - card.p, 0, 1);
-          if (card.phase === 'exit') {
-            // dissolve while flying out sideways so it never sits on top of the copy
-            const base = slot(0, s);
-            const travelled = (card.x - base.x) * card.dir.x + (card.y - base.y) * card.dir.y;
-            fade *= 1 - 0.9 * clamp(travelled / clearance(s, card.dir), 0, 1);
-          }
-          el.style.opacity = fade < 1 ? fade.toFixed(3) : '';
-          el.style.visibility = fade <= 0.001 ? 'hidden' : '';
-          if (shade) {
-            const depthT = clamp(card.p / Math.max(1, s.visible - 1), 0, 1);
-            shade.style.opacity = (s.dim * 0.62 * depthT).toFixed(3);
-          }
-          el.style.cursor = card.phase === 'drag' ? 'grabbing' : card.pos > 0 ? 'pointer' : 'grab';
-          if (card.pos === 0 && card.phase === 'rest') el.setAttribute('data-front', '');
-          else el.removeAttribute('data-front');
-        };
-
-        const writeStage = (s) => {
-          const ox = s.bounds.originX + state.px;
-          const oy = s.bounds.originY + state.py;
-          stage.style.perspectiveOrigin = `${ox.toFixed(2)}px ${oy.toFixed(2)}px`;
-        };
-
-        const integrate = (card, target, omega, zeta, dt) => {
-          const k = omega * omega;
-          const d = 2 * zeta * omega;
-          const steps = Math.max(1, Math.ceil(dt / STEP));
-          const h = dt / steps;
-          for (let i = 0; i < steps; i++) {
-            for (const axis of AXES) {
-              const velocity = card.v[axis] + (k * (target[axis] - card[axis]) - d * card.v[axis]) * h;
-              card.v[axis] = velocity;
-              card[axis] += velocity * h;
-            }
-          }
-        };
-
-        const scalar = (value, velocity, target, omega, zeta, dt) => {
-          const k = omega * omega;
-          const d = 2 * zeta * omega;
-          const steps = Math.max(1, Math.ceil(dt / STEP));
-          const h = dt / steps;
-          let x = value;
-          let v = velocity;
-          for (let i = 0; i < steps; i++) {
-            v += (k * (target - x) - d * v) * h;
-            x += v * h;
-          }
-          return [x, v];
-        };
-
-        const frame = (time) => {
-          state.raf = 0;
-          const s = settings;
-          const dt = state.last ? Math.min(0.05, (time - state.last) / 1000) : 1 / 60;
-          state.last = time;
-          const reduce = reducedMotion.matches;
-          const restOmega = TAU * 1.7 * s.speed;
-          const restZeta = reduce ? 1 : 1 - 0.72 * s.bounce;
-          const exitOmega = TAU * 1.9 * s.speed;
-          let busy = false;
-
-          const spreadTarget = state.hovered && !reduce ? s.hoverSpread : 0;
-          [state.spread, state.spreadV] = scalar(state.spread, state.spreadV, spreadTarget, TAU * 1.4, 0.9, dt);
-          [state.px, state.pvx] = scalar(state.px, state.pvx, reduce ? 0 : state.tx, TAU * 1.1, 1, dt);
-          [state.py, state.pvy] = scalar(state.py, state.pvy, reduce ? 0 : state.ty, TAU * 1.1, 1, dt);
-          if (
-            Math.abs(state.spread - spreadTarget) > 0.0005 ||
-            Math.abs(state.spreadV) > 0.0005 ||
-            Math.abs(state.px - state.tx) > 0.05 ||
-            Math.abs(state.py - state.ty) > 0.05 ||
-            Math.abs(state.pvx) + Math.abs(state.pvy) > 0.05
-          ) {
-            busy = true;
-          }
-          writeStage(s);
-
-          for (const card of deck) {
-            if (card.phase === 'drag') {
-              busy = true;
-              write(card, s);
-              continue;
-            }
-            const target = targetOf(card, s, time);
-            const moving = card.phase === 'exit' || card.phase === 'enter';
-            integrate(card, target, moving ? exitOmega : restOmega, moving ? 1 : restZeta, dt);
-            if (moving) {
-              const base = slot(0, s);
-              const travelled = (card.x - base.x) * card.dir.x + (card.y - base.y) * card.dir.y;
-              if (travelled >= clearance(s, card.dir)) {
-                card.phase = 'rest';
-                card.top = 0;
-                card.under = false;
-                card.hold = 0;
-              }
-            }
-            if (card.hold > time || card.phase !== 'rest') busy = true;
-            for (const axis of AXES) {
-              const limit = axis === 'p' ? 0.001 : 0.02;
-              if (Math.abs(target[axis] - card[axis]) > limit || Math.abs(card.v[axis]) > limit) busy = true;
-            }
-            write(card, s);
-          }
-
-          if (busy) {
-            state.raf = requestAnimationFrame(frame);
-          } else {
-            state.last = 0;
-            for (const card of deck) {
-              if (card.top && card.phase === 'rest') card.top = 0;
-            }
-          }
-        };
-
-        const wake = () => {
-          if (!state.raf) state.raf = requestAnimationFrame(frame);
-        };
-
-        const fit = () => {
-          const s = settings;
-          const w = root.clientWidth;
-          const h = root.clientHeight;
-          const scale = Math.min(1, w / s.bounds.width, h > 0 ? h / s.bounds.height : 1);
-          state.scale = scale > 0 ? scale : 1;
-          stage.style.transform = `translate(-50%, -50%) scale(${state.scale.toFixed(4)})`;
-        };
-
-        const settleOrder = (time, stagger) => {
-          state.order.forEach((index, position) => {
-            const card = deck[index];
-            if (card.pos === position) return;
-            card.from = card.pos;
-            card.pos = position;
-            card.hold = time + Math.max(0, position) * stagger;
-          });
-        };
-
-        // The deck loops: the card that leaves to the left always rejoins at the back.
-        // direction > 0: front card is flung out and lands at the back
-        // direction < 0: the back card slides in underneath and rises to the front
-        const shift = (direction, options = {}) => {
-          if (count < 2) return false;
-          const s = settings;
-          const time = performance.now();
-          const stagger = 0.05 / s.speed;
-          if (direction > 0) {
-            const front = deck[state.order[0]];
-            state.order = [...state.order.slice(1), front.index];
-            settleOrder(time, stagger * 1000);
-            front.phase = 'exit';
-            front.dir = options.dir ?? LEFT;
-            front.tilt = options.tilt ?? 0;
-            front.top = ++state.layers;
-            front.under = false;
-            front.nudge = 0;
-            front.hold = 0;
-            if (options.velocity) {
-              front.v.x = options.velocity.x;
-              front.v.y = options.velocity.y;
-            }
-          } else {
-            const back = deck[state.order[count - 1]];
-            state.order = [back.index, ...state.order.slice(0, count - 1)];
-            settleOrder(time, stagger * 1000);
-            back.phase = 'enter';
-            back.dir = options.dir ?? LEFT;
-            back.top = 0;
-            back.under = true;
-            back.nudge = 0;
-            back.hold = 0;
-          }
-          deck.forEach((card) => {
-            if (card.phase === 'rest') card.nudge = 0;
-          });
-          sync();
-          wake();
-          return true;
-        };
-
-        const clearQueue = () => {
-          state.queue.forEach(clearTimeout);
-          state.queue = [];
-        };
-
-        // Cards only ever travel forward out of the stack, so reaching a card means
-        // stepping the deck forward (or backward when that is the shorter way round).
-        const goToIndex = (index) => {
-          clearQueue();
-          const front = state.order[0];
-          if (index === front) return;
-          const forward = (index - front + count) % count;
-          const backward = count - forward;
-          const direction = forward <= backward ? 1 : -1;
-          const times = Math.min(forward, backward);
-          const gap = 110 / settings.speed;
-          for (let i = 0; i < times; i++) {
-            state.queue.push(setTimeout(() => shift(direction), i * gap));
-          }
-        };
-
-        /* ── UI sync ── */
-        const getCaption = (el) => (lang === 'en' ? el.dataset.captionEn : el.dataset.captionZh);
-
-        const dots = slots.map((el, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'stack-dot';
-          btn.setAttribute('role', 'tab');
-          btn.addEventListener('click', () => goToIndex(i));
-          dotsWrap.appendChild(btn);
-          return btn;
-        });
-
-        function sync() {
-          const frontIndex = state.order[0];
-          slots.forEach((el, i) => {
-            el.setAttribute('aria-hidden', i === frontIndex ? 'false' : 'true');
-          });
-          dots.forEach((dot, i) => {
-            const active = i === frontIndex;
-            dot.setAttribute('aria-current', active ? 'true' : 'false');
-            dot.setAttribute('aria-selected', active ? 'true' : 'false');
-            dot.setAttribute('aria-label', `${slots[i].dataset.label}: ${getCaption(slots[i])}`);
-          });
-          const activeEl = slots[frontIndex];
-          captionEl.textContent = `${activeEl.dataset.label} · ${getCaption(activeEl)}`;
-          counterEl.textContent = `${frontIndex + 1} / ${count}`;
-        }
-
-        function setLang(nextLang) {
-          lang = nextLang === 'en' ? 'en' : 'zh';
-          const dict = I18N[lang];
-          document.documentElement.lang = dict.htmlLang;
-          i18nNodes.forEach((el) => {
-            const key = el.dataset.i18n;
-            if (dict[key] !== undefined) el.textContent = dict[key];
-          });
-          prevBtn.setAttribute('aria-label', dict.prevLabel);
-          nextBtn.setAttribute('aria-label', dict.nextLabel);
-          dotsWrap.setAttribute('aria-label', dict.dotsLabel);
-          root.setAttribute('aria-label', dict.stackLabel);
-          langButtons.forEach((btn) => {
-            btn.setAttribute('aria-pressed', btn.dataset.lang === lang ? 'true' : 'false');
-          });
-          sync();
-        }
-
-        langButtons.forEach((btn) => {
-          btn.addEventListener('click', () => setLang(btn.dataset.lang));
-        });
-
-        prevBtn.addEventListener('click', () => shift(-1));
-        nextBtn.addEventListener('click', () => shift(1));
-
-        /* ── Keyboard ── */
-        root.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-            e.preventDefault();
-            shift(1);
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            shift(-1);
-          } else if (e.key === 'Home') {
-            e.preventDefault();
-            goToIndex(0);
-          } else if (e.key === 'End') {
-            e.preventDefault();
-            goToIndex(count - 1);
-          }
-        });
-
-        /* ── Wheel / trackpad: scroll over the stack to step through cards ── */
-        // The wheel is always swallowed while the pointer is over the stack, so the page
-        // scrollbar never moves. To scroll the page, move the pointer off the stack.
-        let wheelAcc = 0;
-        let wheelAt = 0;
-        let wheelLock = 0;
-
-        root.addEventListener(
-          'wheel',
-          (e) => {
-            if (e.ctrlKey) return; // leave pinch-zoom alone
-            e.preventDefault();
-            let delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-            if (e.deltaMode === 1) delta *= 16;
-            else if (e.deltaMode === 2) delta *= root.clientHeight || 400;
-            if (!delta) return;
-            const now = performance.now();
-            if (now - wheelAt > 220) wheelAcc = 0;
-            wheelAt = now;
-            const direction = delta > 0 ? 1 : -1;
-            if (now < wheelLock) return;
-            wheelAcc += Math.abs(delta);
-            if (wheelAcc >= 40) {
-              wheelAcc = 0;
-              wheelLock = now + 520;
-              shift(direction);
-            }
-          },
-          { passive: false }
-        );
-
-        /* ── Pointer: drag / fling (mouse + touch) ── */
-        const local = (event) => {
-          const box = root.getBoundingClientRect();
-          return { x: event.clientX - box.left, y: event.clientY - box.top, w: box.width, h: box.height };
-        };
-
-        const onMove = (event) => {
-          const s = settings;
-          if (event.pointerType !== 'touch') {
-            const point = local(event);
-            const nx = clamp((point.x / Math.max(1, point.w)) * 2 - 1, -1, 1);
-            const ny = clamp((point.y / Math.max(1, point.h)) * 2 - 1, -1, 1);
-            state.tx = nx * s.parallax * 0.35 * s.bounds.width;
-            state.ty = ny * s.parallax * 0.35 * s.bounds.height;
-            state.hovered = true;
-            const overCard = Boolean(event.target.closest?.('[data-swap-index]'));
-            state.overCard = overCard;
-            wake();
-          }
-          const drag = state.drag;
-          if (!drag || drag.id !== event.pointerId) return;
-          const dx = (event.clientX - drag.startX) / state.scale;
-          const dy = (event.clientY - drag.startY) / state.scale;
-          if (!drag.active) {
-            if (Math.hypot(dx, dy) < 5) return;
-            drag.active = true;
-            state.dragged = true;
-            const card = deck[drag.index];
-            card.phase = 'drag';
-            card.v = { x: 0, y: 0, z: 0, r: 0, p: 0 };
-            root.setPointerCapture?.(event.pointerId);
-            root.style.cursor = 'grabbing';
-          }
-          const card = deck[drag.index];
-          const base = slot(0, s);
-          card.x = base.x + dx;
-          card.y = base.y + dy;
-          card.z = base.z;
-          card.r = clamp(dx * 0.035, -9, 9);
-          card.p = 0;
-          const time = performance.now();
-          drag.samples.push({ x: card.x, y: card.y, t: time });
-          while (drag.samples.length > 2 && time - drag.samples[0].t > 90) drag.samples.shift();
-          const progress = clamp(Math.hypot(dx, dy) / (Math.min(s.width, s.height) * 0.3), 0, 1);
-          const next = deck[state.order[1]];
-          if (next && next.phase === 'rest') next.nudge = -0.22 * progress;
-          wake();
-        };
-
-        const onLeave = (event) => {
-          if (event.pointerType === 'touch') return;
-          if (state.drag?.active) return;
-          state.hovered = false;
-          state.overCard = false;
-          state.tx = 0;
-          state.ty = 0;
-          wheelAcc = 0;
-          wake();
-        };
-
-        const onDown = (event) => {
-          state.dragged = false;
-          if (event.button > 0 || count < 2) return;
-          const target = event.target.closest?.('[data-swap-index]');
-          if (!target || !root.contains(target)) return;
-          const index = Number(target.getAttribute('data-swap-index'));
-          if (index !== state.order[0] || deck[index].phase !== 'rest') return;
-          state.drag = {
-            id: event.pointerId,
-            index,
-            startX: event.clientX,
-            startY: event.clientY,
-            active: false,
-            samples: [],
-          };
-        };
-
-        const onUp = (event) => {
-          const drag = state.drag;
-          if (!drag || drag.id !== event.pointerId) return;
-          state.drag = null;
-          root.style.cursor = '';
-          if (!drag.active) return;
-          root.releasePointerCapture?.(event.pointerId);
-          const s = settings;
-          const card = deck[drag.index];
-          const base = slot(0, s);
-          const first = drag.samples[0];
-          const lastSample = drag.samples[drag.samples.length - 1];
-          const span = first && lastSample ? Math.max(0.016, (lastSample.t - first.t) / 1000) : 1;
-          const velocity =
-            first && lastSample && lastSample !== first
-              ? { x: (lastSample.x - first.x) / span, y: (lastSample.y - first.y) / span }
-              : { x: 0, y: 0 };
-          const offset = { x: card.x - base.x, y: card.y - base.y };
-          const distance = Math.hypot(offset.x, offset.y);
-          const fling = Math.hypot(velocity.x, velocity.y);
-          const next = deck[state.order[1]];
-          if (next) next.nudge = 0;
-
-          if (event.type !== 'pointercancel' && (distance > Math.min(s.width, s.height) * 0.3 || fling > 700)) {
-            const aim = { x: offset.x + velocity.x * 0.12, y: offset.y + velocity.y * 0.12 };
-            const length = Math.hypot(aim.x, aim.y) || 1;
-            // swipe left / drag down → next; swipe right / drag up → previous
-            const horizontal = Math.abs(aim.x) >= Math.abs(aim.y);
-            const direction = horizontal ? (aim.x < 0 ? 1 : -1) : aim.y > 0 ? 1 : -1;
-            card.phase = 'rest';
-            // next flings the card along the gesture; previous always returns from the left
-            const moved =
-              direction > 0
-                ? shift(1, { dir: { x: aim.x / length, y: aim.y / length }, tilt: card.r, velocity })
-                : shift(-1);
-            if (!moved) {
-              // at the end of the deck: spring back to rest
-              card.v.x = velocity.x;
-              card.v.y = velocity.y;
-              wake();
-            }
-          } else {
-            card.phase = 'rest';
-            card.v.x = velocity.x;
-            card.v.y = velocity.y;
-            wake();
-          }
-        };
-
-        const onClick = (event) => {
-          if (state.dragged) {
-            state.dragged = false;
-            return;
-          }
-          const target = event.target.closest?.('[data-swap-index]');
-          if (!target || !root.contains(target)) return;
-          const index = Number(target.getAttribute('data-swap-index'));
-          goToIndex(index);
-        };
-
-        root.addEventListener('pointermove', onMove);
-        root.addEventListener('pointerleave', onLeave);
-        root.addEventListener('pointerdown', onDown);
-        root.addEventListener('pointerup', onUp);
-        root.addEventListener('pointercancel', onUp);
-        root.addEventListener('click', onClick);
-
-        /* ── Mount ── */
-        if (!reducedMotion.matches) {
-          const now = performance.now();
-          deck.forEach((card) => {
-            card.from = 0;
-            card.hold = now + (card.pos * 70) / settings.speed;
-          });
-          stage.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
-        } else {
-          deck.forEach((card) => Object.assign(card, slot(card.pos, settings)));
-        }
-
-        fit();
-        writeStage(settings);
-        deck.forEach((card) => write(card, settings));
-        setLang('zh');
-        wake();
-
-        const resizeObserver = new ResizeObserver(() => {
-          settings = readSettings();
-          fit();
-          wake();
-        });
-        resizeObserver.observe(root);
-      })();
-    </script>
+      <!-- Subtle GitHub link aligned to the blueprint grid -->
+      <footer class="footer-note">
+        <a class="footer-link" href="https://github.com/ndyag" target="_blank" rel="noopener">More on GitHub ↗</a>
+      </footer>
+    </div>
   </body>
 </html>
