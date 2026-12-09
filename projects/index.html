@@ -8,10 +8,15 @@
     <title>Projects — Tools, games, &amp; apps</title>
     <style>
       :root {
+        interpolate-size: allow-keywords;
+
         --surface-light: #ffffff;
+        --surface-subtle: #f7f6f5;
         --surface-hover: #f8fbff;
+        --surface-selected: #f4f8ff;
         --text-primary: #1e1919;
         --text-muted: #736c64;
+        --text-subtle: #978f86;
         --accent-blue: #0061fe;
         --annotation: #5f9dff;
         --hairline: #c5dbff;
@@ -45,6 +50,15 @@
         max-inline-size: 100%;
       }
 
+      .visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
       /* ── Architectural Blueprint Grid Shell ──
          Columns: [left rail] [col 1] [col 2] [col 3] [right rail]
          Vertical guide lines lock to line 2 (left axis), line 4 (shared 2/3 axis), and line 5 (right axis). */
@@ -72,7 +86,7 @@
         block-size: 100%;
         background: var(--hairline);
         pointer-events: none;
-        z-index: 2;
+        z-index: 4;
       }
 
       .guide-v--left  { grid-column: 2; justify-self: start; }
@@ -84,7 +98,7 @@
         inline-size: 100%;
         background: var(--hairline);
         pointer-events: none;
-        z-index: 2;
+        z-index: 4;
       }
 
       /* Full-bleed horizontal guides (primary band boundaries) */
@@ -130,7 +144,7 @@
         user-select: none;
       }
 
-      /* ── Hero Heading (snapped directly to top, left, and segmented bottom guides) ── */
+      /* ── Hero Heading ── */
       .hero-heading {
         grid-column: 2 / 4;
         grid-row: 2;
@@ -147,17 +161,23 @@
         text-wrap: balance;
       }
 
-      /* ── Equal 1:1 Square Project Grid (3×2 on desktop) ── */
+      /* ── Equal 1:1 Square Project Grid + Full-Bleed Inline Detail Band ──
+         Spans all 5 parent columns via subgrid so cards lock to cols 2–4
+         and the inline detail band breaks out cleanly across cols 1–5. */
       .projects-grid {
-        grid-column: 2 / 5;
+        grid-column: 1 / -1;
         grid-row: 4;
         display: grid;
-        /* Explicit fallback followed by subgrid so cells lock onto parent guide tracks */
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns:
+          minmax(clamp(96px, 11vw, 180px), 1fr)
+          repeat(3, minmax(0, 328px))
+          minmax(clamp(96px, 11vw, 180px), 1fr);
         grid-template-columns: subgrid;
       }
 
       .project-cell {
+        appearance: none;
+        border: 0;
         position: relative;
         container: cell / inline-size;
         aspect-ratio: 1 / 1;
@@ -166,28 +186,34 @@
         padding: 13% 10% 18%;
         background: var(--surface-light);
         color: inherit;
+        font: inherit;
+        text-align: start;
         text-decoration: none;
         min-inline-size: 0;
         overflow: clip;
-        transition: background-color 0.2s ease;
+        cursor: pointer;
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
       }
 
-      .project-cell--empty {
-        pointer-events: none;
-      }
-
-      /* Local internal vertical divider between col 1 and col 2 only (avoids double borders with global guides) */
-      .project-cell:nth-child(3n + 2) {
+      .project-cell[data-col-desktop="1"] { grid-column: 2; }
+      .project-cell[data-col-desktop="2"] {
+        grid-column: 3;
         border-inline-start: 1px solid var(--hairline);
       }
+      .project-cell[data-col-desktop="3"] { grid-column: 4; }
 
-      /* Local internal horizontal divider between row 1 and row 2 */
-      .project-cell:nth-child(n + 4) {
+      /* Local internal horizontal divider between row 1 and row 2 (suppressed when detail band sits between them) */
+      .project-cell[data-row-desktop="2"] {
         border-block-start: 1px solid var(--hairline);
       }
 
-      a.project-cell {
-        cursor: pointer;
+      .projects-grid[data-open-slot="row1"] .project-cell[data-row-desktop="2"] {
+        border-block-start-color: transparent;
+      }
+
+      .project-cell--empty {
+        cursor: default;
+        pointer-events: none;
       }
 
       @media (hover: hover) {
@@ -195,33 +221,45 @@
           background: var(--surface-hover);
         }
 
-        .project-cell:hover .cell-label {
+        .project-cell:not(.project-cell--empty):hover .cell-label {
           color: var(--accent-blue);
         }
 
-        .project-cell:hover .shot-frame,
-        .project-cell:hover .shot-media,
-        .project-cell:hover .shot-window {
+        .project-cell:not(.project-cell--empty):hover .shot-frame,
+        .project-cell:not(.project-cell--empty):hover .shot-media,
+        .project-cell:not(.project-cell--empty):hover .shot-window {
           transform: translateY(-2px);
         }
 
-        .project-cell:hover .flat-stack__sheet--left {
+        .project-cell:not(.project-cell--empty):hover .flat-stack__sheet--left {
           transform: translate(-3px, 1px);
         }
 
-        .project-cell:hover .flat-stack__sheet--right {
+        .project-cell:not(.project-cell--empty):hover .flat-stack__sheet--right {
           transform: translate(3px, -1px);
         }
 
-        .project-cell:hover .flat-stack__sheet--front {
+        .project-cell:not(.project-cell--empty):hover .flat-stack__sheet--front {
           transform: translateY(-2px);
         }
+      }
+
+      /* Active / selected Figma-style blueprint frame state */
+      .project-cell[aria-expanded="true"] {
+        background: var(--surface-selected);
+        box-shadow: inset 0 0 0 1px var(--accent-blue);
+        z-index: 5;
+      }
+
+      .project-cell[aria-expanded="true"] .cell-label {
+        color: var(--accent-blue);
+        font-weight: 600;
       }
 
       .project-cell:focus-visible {
         outline: 2px solid var(--accent-blue);
         outline-offset: -2px;
-        z-index: 3;
+        z-index: 6;
       }
 
       /* ── Single-image Project Thumbnails ── */
@@ -232,9 +270,9 @@
         place-items: center;
         min-inline-size: 0;
         min-block-size: 0;
+        pointer-events: none;
       }
 
-      /* White-surface UI screenshot: crisp hairline edge + soft paper elevation */
       .shot-frame {
         inline-size: 92%;
         aspect-ratio: 16 / 10;
@@ -255,7 +293,6 @@
         object-position: top center;
       }
 
-      /* Full-bleed colorful game/media screenshot */
       .shot-media {
         inline-size: 92%;
         aspect-ratio: 1280 / 718;
@@ -273,7 +310,6 @@
         object-fit: cover;
       }
 
-      /* Screenshot that already includes its own window chrome & soft outer shadow */
       .shot-window {
         inline-size: 100%;
         block-size: auto;
@@ -282,9 +318,7 @@
         transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      /* ── Flat Orthographic Layered Stack (喜人星球) ──
-         Zero perspective / zero skew / zero rotation — purely vertical overlapping sheets,
-         matching Dropbox Framework's marketing-brochure.pdf visual language. */
+      /* ── Flat Orthographic Layered Stack (喜人星球) ── */
       .flat-stack {
         position: relative;
         inline-size: 86%;
@@ -312,7 +346,6 @@
         object-position: top center;
       }
 
-      /* Back-left layer (03-cover: pink lower accent peeks out on the left) */
       .flat-stack__sheet--left {
         inset-inline-start: 2%;
         inset-block-start: 11%;
@@ -322,7 +355,6 @@
           0 8px 18px -10px rgb(30 25 25 / 0.16);
       }
 
-      /* Back-right layer (02-cover: warm yellow badge peeks out on the top-right) */
       .flat-stack__sheet--right {
         inset-inline-end: 2%;
         inset-block-start: 14%;
@@ -332,7 +364,6 @@
           0 10px 22px -10px rgb(30 25 25 / 0.18);
       }
 
-      /* Front-center hero layer (01-cover: title + green accent, cleanly overlapping both) */
       .flat-stack__sheet--front {
         inset-inline: 0;
         inset-block-start: 3%;
@@ -349,17 +380,439 @@
         inset-inline-start: 14px;
         inset-block-end: 9px;
         inset-inline-end: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
         font-size: 12px;
         line-height: 20px;
         font-weight: 500;
         color: var(--annotation);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
         transition: color 0.18s ease;
       }
 
-      /* ── Subtle Bottom Annotation Link (in the open breathing band) ── */
+      .cell-label__name {
+        min-inline-size: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════
+         Dropbox "The Pillars"-Style Expandable Blueprint Detail Band
+         Spans full width (cols 1 / -1), aligns internally via subgrid
+         so Cols 1–2 = title/controls/copy and Col 3 = showcase/carousel.
+         ═══════════════════════════════════════════════════════════════════ */
+      .detail-band {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        background: var(--surface-light);
+        position: relative;
+        z-index: 3;
+        transition:
+          grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.24s ease;
+      }
+
+      .detail-band.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .detail-band[hidden] {
+        display: none;
+      }
+
+      .detail-band__clip {
+        overflow: hidden;
+        min-block-size: 0;
+      }
+
+      .detail-band__canvas {
+        position: relative;
+        display: grid;
+        inline-size: 100%;
+        grid-template-columns:
+          minmax(clamp(96px, 11vw, 180px), 1fr)
+          repeat(3, minmax(0, 328px))
+          minmax(clamp(96px, 11vw, 180px), 1fr);
+        grid-template-rows:
+          44px
+          auto
+          40px
+          auto
+          44px;
+      }
+
+      /* Full-bleed top/bottom seams of the expanded band */
+      .detail-band__canvas::before,
+      .detail-band__canvas::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        block-size: 1px;
+        background: var(--hairline);
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      .detail-band__canvas::before { inset-block-start: 0; }
+      .detail-band__canvas::after  { inset-block-end: 0; }
+
+      /* Avoid double line against the grid's own bottom full-bleed hairline when band is last */
+      .detail-band:last-child .detail-band__canvas::after {
+        display: none;
+      }
+
+      /* Internal horizontal blueprint guides inside the Pillars detail band */
+      .detail-line {
+        block-size: 1px;
+        inline-size: 100%;
+        background: var(--hairline);
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      .detail-line--title-top {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        align-self: start;
+      }
+
+      /* Segmented underline under title — stops cleanly at the shared 2/3 vertical axis! */
+      .detail-line--title-bot {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        align-self: end;
+      }
+
+      .detail-line--body-top {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        align-self: start;
+      }
+
+      .detail-line--body-bot {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        align-self: end;
+      }
+
+      /* Left-rail annotation inside detail band (mirrors "The Pillars" / "Projects") */
+      .detail-rail-label {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: end;
+        align-self: start;
+        padding-inline-end: 18px;
+        padding-block-start: 13px;
+        font-size: 12px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--annotation);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      /* Title block (Cols 1–2, balanced vertical breathing room) */
+      .detail-head {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 16px;
+        row-gap: 4px;
+        padding-block: 10px;
+        padding-inline: 16px 24px;
+        min-inline-size: 0;
+      }
+
+      .detail-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2.125rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+      }
+
+      .detail-kind {
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--text-subtle);
+      }
+
+      /* Quiet blueprint Close button sitting cleanly in Col 3 header slot */
+      .detail-close-wrap {
+        grid-column: 4;
+        grid-row: 2;
+        justify-self: end;
+        align-self: start;
+        padding-block-start: 10px;
+        padding-inline-end: 12px;
+      }
+
+      .detail-close {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--annotation);
+        font: inherit;
+        font-size: 12px;
+        line-height: 20px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-block-size: 28px;
+        padding-inline: 8px;
+        cursor: pointer;
+        transition: color 0.16s ease, background-color 0.16s ease;
+      }
+
+      .detail-close:hover {
+        color: var(--accent-blue);
+        background: var(--surface-hover);
+      }
+
+      .detail-close:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 1px;
+        color: var(--accent-blue);
+      }
+
+      /* Left Content Zone (Cols 1–2, Row 4): top controls + bottom editorial description & CTA */
+      .detail-info {
+        grid-column: 2 / 4;
+        grid-row: 4;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 28px;
+        padding: 18px 36px 18px 16px;
+        min-inline-size: 0;
+      }
+
+      /* Pillars-style numbered circle selector (for multi-image projects) */
+      .detail-controls-area {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .pillars-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pillars-numbers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pillar-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        inline-size: 32px;
+        block-size: 32px;
+        border-radius: 50%;
+        background: #b5afa8;
+        color: #ffffff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        touch-action: manipulation;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
+      }
+
+      .pillar-btn:hover {
+        background: #736c64;
+      }
+
+      /* Active state uses fill + outer contrast ring (not color alone — WCAG 1.4.1) */
+      .pillar-btn[aria-current="true"] {
+        background: var(--text-primary);
+        box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--text-primary);
+      }
+
+      .pillar-btn:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .detail-slide-caption {
+        font-size: 12px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--annotation);
+      }
+
+      /* Editorial copy + action block (narrow readable measure, anchored to bottom like The Pillars) */
+      .detail-copy-block {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .detail-desc {
+        max-inline-size: 40ch;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text-muted);
+      }
+
+      .detail-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 600;
+        color: var(--accent-blue);
+        text-decoration: none;
+        padding-block: 4px;
+        border-block-end: 1px solid rgb(0 97 254 / 0.3);
+        transition: border-color 0.16s ease, gap 0.16s ease;
+      }
+
+      .detail-cta:hover {
+        border-block-end-color: var(--accent-blue);
+        gap: 8px;
+      }
+
+      .detail-cta:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 3px;
+      }
+
+      .detail-search-tip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        line-height: 20px;
+        font-weight: 500;
+        color: var(--text-primary);
+        padding: 5px 11px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--hairline);
+      }
+
+      .detail-search-tip__dot {
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 50%;
+        background: #16a34a;
+        flex: 0 0 auto;
+      }
+
+      /* Right Showcase / Carousel Zone (Col 3, locked strictly to parent track width on #f7f6f5) */
+      .detail-stage {
+        grid-column: 4;
+        grid-row: 4;
+        position: relative;
+        background: var(--surface-subtle);
+        inline-size: 100%;
+        aspect-ratio: 1 / 1;
+        overflow: clip;
+        min-inline-size: 0;
+      }
+
+      .detail-carousel {
+        position: absolute;
+        inset: 0;
+        min-inline-size: 0;
+        min-block-size: 0;
+      }
+
+      .detail-stage > .carousel-slide {
+        position: absolute;
+        inset: 0;
+      }
+
+      .carousel-track {
+        display: flex;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        touch-action: manipulation;
+      }
+
+      .carousel-track::-webkit-scrollbar {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .carousel-track {
+          scroll-behavior: smooth;
+        }
+      }
+
+      .carousel-track:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: -2px;
+      }
+
+      .carousel-slide {
+        flex: 0 0 100%;
+        inline-size: 100%;
+        block-size: 100%;
+        min-inline-size: 0;
+        min-block-size: 0;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .carousel-slide__img {
+        max-inline-size: 100%;
+        max-block-size: 100%;
+        inline-size: auto;
+        block-size: auto;
+        object-fit: contain;
+        border-radius: 4px;
+        background: #ffffff;
+        box-shadow:
+          0 1px 2px rgb(30 25 25 / 0.08),
+          0 12px 28px -12px rgb(30 25 25 / 0.22);
+      }
+
+      .carousel-slide__img--window {
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      .carousel-slide__img--portrait {
+        block-size: 100%;
+        inline-size: auto;
+        max-inline-size: 100%;
+        border: 1px solid rgb(30 25 25 / 0.07);
+      }
+
+      /* ── Subtle Bottom Annotation Link ── */
       .footer-note {
         grid-column: 2 / 5;
         grid-row: 5;
@@ -394,11 +847,16 @@
 
       /* ── Responsive: Tablet (≤ 860px, 2×2 equal square grid) ── */
       @media (max-width: 860px) {
-        .page-grid {
+        .page-grid,
+        .projects-grid,
+        .detail-band__canvas {
           grid-template-columns:
             minmax(84px, 10vw)
             repeat(2, minmax(0, 1fr))
             minmax(24px, 6vw);
+        }
+
+        .page-grid {
           grid-template-rows:
             clamp(48px, 9dvh, 96px)
             auto
@@ -411,44 +869,74 @@
         .guide-v--split { grid-column: 3; justify-self: start; }
         .guide-v--right { grid-column: 4; justify-self: start; }
 
-        .hero-heading {
+        .hero-heading,
+        .guide-h--title-bot,
+        .footer-note {
           grid-column: 2 / 4;
         }
 
-        .guide-h--title-bot {
-          grid-column: 2 / 4;
-        }
-
-        .projects-grid {
-          grid-column: 2 / 4;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          grid-template-columns: subgrid;
-        }
-
-        .project-cell:nth-child(3n + 2) {
+        .project-cell[data-col-tablet="1"] {
+          grid-column: 2;
           border-inline-start: 0;
         }
 
-        .project-cell:nth-child(n + 3) {
+        .project-cell[data-col-tablet="2"] {
+          grid-column: 3;
+          border-inline-start: 0;
+        }
+
+        .project-cell[data-row-desktop="2"] {
+          border-block-start: 0;
+        }
+
+        .project-cell[data-row-tablet="2"] {
           border-block-start: 1px solid var(--hairline);
+        }
+
+        .projects-grid[data-open-slot="row1"] .project-cell[data-row-tablet="2"] {
+          border-block-start-color: transparent;
         }
 
         .project-cell--empty {
           display: none;
         }
 
-        .footer-note {
-          grid-column: 2 / 4;
+        /* Detail band on tablet: Left col = Info, Right col = Showcase */
+        .detail-band__canvas {
+          grid-template-rows: 32px auto 28px auto 32px;
+        }
+
+        .detail-head,
+        .detail-line--title-bot {
+          grid-column: 2;
+        }
+
+        .detail-close-wrap {
+          grid-column: 3;
+        }
+
+        .detail-info {
+          grid-column: 2;
+          padding: 16px 20px 16px 14px;
+        }
+
+        .detail-stage {
+          grid-column: 3;
         }
       }
 
-      /* ── Responsive: Mobile (≤ 560px) ── */
+      /* ── Responsive: Mobile (≤ 560px, 1-column stack) ── */
       @media (max-width: 560px) {
-        .page-grid {
+        .page-grid,
+        .projects-grid,
+        .detail-band__canvas {
           grid-template-columns:
             24px
             minmax(0, 1fr)
             24px;
+        }
+
+        .page-grid {
           grid-template-rows:
             44px
             auto
@@ -466,15 +954,11 @@
           grid-column: 2;
           grid-row: 2;
           justify-self: start;
-          padding-inline-end: 0;
+          padding-inline: 12px 0;
           padding-block: 0 10px;
-          padding-inline-start: 12px;
         }
 
-        .guide-h--title-top {
-          grid-row: 3;
-        }
-
+        .guide-h--title-top { grid-row: 3; }
         .guide-h--title-bot {
           grid-column: 1 / -1;
           grid-row: 3;
@@ -492,13 +976,70 @@
         }
 
         .projects-grid {
-          grid-column: 2;
           grid-row: 5;
-          grid-template-columns: minmax(0, 1fr);
         }
 
-        .project-cell:nth-child(n + 2) {
+        .project-cell[data-col-desktop],
+        .project-cell[data-col-tablet] {
+          grid-column: 2;
+          border-inline-start: 0;
           border-block-start: 1px solid var(--hairline);
+        }
+
+        .project-cell:first-child {
+          border-block-start: 0;
+        }
+
+        .projects-grid[data-open-slot] .detail-band.is-open + .project-cell {
+          border-block-start-color: transparent;
+        }
+
+        .detail-band__canvas {
+          grid-template-rows: 24px auto auto 20px auto auto 24px;
+        }
+
+        .detail-rail-label {
+          grid-column: 2;
+          grid-row: 2;
+          justify-self: start;
+          padding: 0 0 6px 12px;
+        }
+
+        .detail-line--title-top { grid-row: 3; }
+        .detail-line--title-bot {
+          grid-column: 1 / -1;
+          grid-row: 3;
+        }
+
+        .detail-head {
+          grid-column: 2;
+          grid-row: 3;
+          padding: 10px 56px 10px 12px;
+        }
+
+        .detail-close-wrap {
+          grid-column: 2;
+          grid-row: 3;
+          padding-block-start: 10px;
+          padding-inline-end: 8px;
+        }
+
+        .detail-line--body-top { grid-row: 5; }
+        .detail-line--body-bot { grid-row: 6; }
+
+        .detail-stage {
+          grid-column: 2;
+          grid-row: 5;
+          aspect-ratio: 4 / 3;
+          min-block-size: 240px;
+          border-block-end: 1px solid var(--hairline);
+        }
+
+        .detail-info {
+          grid-column: 2;
+          grid-row: 6;
+          padding: 16px 12px;
+          gap: 18px;
         }
 
         .footer-note {
@@ -515,8 +1056,12 @@
         .shot-media,
         .shot-window,
         .flat-stack__sheet,
-        .footer-link {
-          transition: none;
+        .footer-link,
+        .detail-band,
+        .detail-close,
+        .pillar-btn,
+        .detail-cta {
+          transition: none !important;
         }
       }
     </style>
@@ -528,7 +1073,7 @@
       <div class="guide-v guide-v--split" aria-hidden="true"></div>
       <div class="guide-v guide-v--right" aria-hidden="true"></div>
 
-      <!-- Horizontal blueprint guides (primary full-bleed + secondary segmented under title) -->
+      <!-- Horizontal blueprint guides -->
       <div class="guide-h guide-h--title-top" aria-hidden="true"></div>
       <div class="guide-h guide-h--title-bot" aria-hidden="true"></div>
       <div class="guide-h guide-h--grid-top" aria-hidden="true"></div>
@@ -542,13 +1087,18 @@
         <h1>Tools, games,<br>&amp; apps</h1>
       </header>
 
-      <!-- Equal 1:1 square gallery -->
-      <main class="projects-grid" aria-label="Projects">
-        <a
+      <!-- Equal 1:1 square gallery (3×2 desktop) + inline Pillars detail band -->
+      <main class="projects-grid" id="projects-grid" aria-label="Projects">
+        <button
           class="project-cell"
-          href="https://chromewebstore.google.com/detail/bilibili-video-summarizer/faplgngpnafefbbjokponjpcaphlhcpc"
-          target="_blank"
-          rel="noopener"
+          type="button"
+          data-project="bvs"
+          data-col-desktop="1"
+          data-row-desktop="1"
+          data-col-tablet="1"
+          data-row-tablet="1"
+          aria-expanded="false"
+          aria-controls="project-detail"
         >
           <div class="cell-visual">
             <div class="shot-frame">
@@ -562,14 +1112,21 @@
               >
             </div>
           </div>
-          <span class="cell-label">Bilibili Video Summarizer</span>
-        </a>
+          <span class="cell-label">
+            <span class="cell-label__name">Bilibili Video Summarizer</span>
+          </span>
+        </button>
 
-        <a
+        <button
           class="project-cell"
-          href="https://github.com/ndyag/bookmark-agent"
-          target="_blank"
-          rel="noopener"
+          type="button"
+          data-project="bookmark-agent"
+          data-col-desktop="2"
+          data-row-desktop="1"
+          data-col-tablet="2"
+          data-row-tablet="1"
+          aria-expanded="false"
+          aria-controls="project-detail"
         >
           <div class="cell-visual">
             <img
@@ -582,16 +1139,28 @@
               decoding="async"
             >
           </div>
-          <span class="cell-label">bookmark-agent</span>
-        </a>
+          <span class="cell-label">
+            <span class="cell-label__name">bookmark-agent</span>
+          </span>
+        </button>
 
-        <article class="project-cell" aria-label="喜人星球">
+        <button
+          class="project-cell"
+          type="button"
+          data-project="haha-planet"
+          data-col-desktop="3"
+          data-row-desktop="1"
+          data-col-tablet="1"
+          data-row-tablet="2"
+          aria-expanded="false"
+          aria-controls="project-detail"
+        >
           <div class="cell-visual">
-            <div class="flat-stack" aria-label="喜人星球多张界面截图堆叠预览">
+            <div class="flat-stack" aria-hidden="true">
               <div class="flat-stack__sheet flat-stack__sheet--left">
                 <img
                   src="./haha-planet/03-cover.webp"
-                  alt="喜人星球一键跳转播放界面"
+                  alt=""
                   width="360"
                   height="480"
                   decoding="async"
@@ -600,7 +1169,7 @@
               <div class="flat-stack__sheet flat-stack__sheet--right">
                 <img
                   src="./haha-planet/02-cover.webp"
-                  alt="喜人星球按喜人、小队、社团回顾作品界面"
+                  alt=""
                   width="360"
                   height="480"
                   decoding="async"
@@ -609,7 +1178,7 @@
               <div class="flat-stack__sheet flat-stack__sheet--front">
                 <img
                   src="./haha-planet/01-cover.webp"
-                  alt="喜人星球封面：小程序搜索喜人星球与首页作品回顾"
+                  alt=""
                   width="360"
                   height="480"
                   fetchpriority="high"
@@ -618,10 +1187,22 @@
               </div>
             </div>
           </div>
-          <span class="cell-label">喜人星球</span>
-        </article>
+          <span class="cell-label">
+            <span class="cell-label__name">喜人星球</span>
+          </span>
+        </button>
 
-        <a class="project-cell" href="/crayon_shinchan">
+        <button
+          class="project-cell"
+          type="button"
+          data-project="shinchan"
+          data-col-desktop="1"
+          data-row-desktop="2"
+          data-col-tablet="2"
+          data-row-tablet="2"
+          aria-expanded="false"
+          aria-controls="project-detail"
+        >
           <div class="cell-visual">
             <div class="shot-media">
               <img
@@ -634,11 +1215,66 @@
               >
             </div>
           </div>
-          <span class="cell-label">下雨天接人</span>
-        </a>
+          <span class="cell-label">
+            <span class="cell-label__name">下雨天接人</span>
+          </span>
+        </button>
 
-        <div class="project-cell project-cell--empty" aria-hidden="true"></div>
-        <div class="project-cell project-cell--empty" aria-hidden="true"></div>
+        <div
+          class="project-cell project-cell--empty"
+          data-col-desktop="2"
+          data-row-desktop="2"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="project-cell project-cell--empty"
+          data-col-desktop="3"
+          data-row-desktop="2"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Inline Pillars-style expandable detail band (moved dynamically after the active row) -->
+        <section
+          class="detail-band"
+          id="project-detail"
+          aria-labelledby="detail-title"
+          aria-hidden="true"
+          hidden
+          inert
+        >
+          <div class="detail-band__clip">
+            <div class="detail-band__canvas">
+              <div class="detail-line detail-line--title-top" aria-hidden="true"></div>
+              <div class="detail-line detail-line--title-bot" aria-hidden="true"></div>
+              <div class="detail-line detail-line--body-top" aria-hidden="true"></div>
+              <div class="detail-line detail-line--body-bot" aria-hidden="true"></div>
+
+              <p class="detail-rail-label" id="detail-rail-label"></p>
+
+              <div class="detail-head">
+                <h2 class="detail-title" id="detail-title"></h2>
+                <span class="detail-kind" id="detail-kind"></span>
+              </div>
+
+              <div class="detail-close-wrap">
+                <button class="detail-close" type="button" id="detail-close" aria-label="收起详情">
+                  <span>Close</span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+
+              <div class="detail-info">
+                <div class="detail-controls-area" id="detail-controls-area"></div>
+                <div class="detail-copy-block">
+                  <p class="detail-desc" id="detail-desc"></p>
+                  <div id="detail-action"></div>
+                </div>
+              </div>
+
+              <div class="detail-stage" id="detail-stage"></div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <!-- Subtle GitHub link aligned to the blueprint grid -->
@@ -646,5 +1282,471 @@
         <a class="footer-link" href="https://github.com/ndyag" target="_blank" rel="noopener">More on GitHub ↗</a>
       </footer>
     </div>
+
+    <script type="module">
+      const PROJECTS = {
+        bvs: {
+          index: '01',
+          title: 'Bilibili Video Summarizer',
+          kind: 'Chrome 扩展',
+          desc: '基于 Chrome 内置 AI 模型 API，在浏览器本地将 B 站视频字幕总结为结构化概览与可跳转时间戳，无需额外配置接口。',
+          cta: {
+            label: 'Chrome 应用商店安装 ↗',
+            href: 'https://chromewebstore.google.com/detail/bilibili-video-summarizer/faplgngpnafefbbjokponjpcaphlhcpc',
+            external: true,
+          },
+          slides: [
+            {
+              src: './bilibili-video-summarizer/bilibili_video_summarizer.webp',
+              alt: 'Bilibili Video Summarizer 扩展界面，展示视频总览与分段时间戳总结',
+              caption: '视频总览与分段时间戳总结',
+              variant: 'default',
+            },
+          ],
+        },
+        'bookmark-agent': {
+          index: '02',
+          title: 'bookmark-agent',
+          kind: 'AI Agent',
+          desc: 'AI 收藏夹整理与对话助手，自动归类、搜索并问答检索你在 X 和小红书上的收藏内容，让收藏的灵感真正随时可查。',
+          cta: {
+            label: '在 GitHub 查看 ↗',
+            href: 'https://github.com/ndyag/bookmark-agent',
+            external: true,
+          },
+          slides: [
+            {
+              src: './bookmark-agent-screenshot.webp',
+              alt: 'bookmark-agent 界面，左侧为自动分类的收藏卡片，右侧为 AI 对话检索助手',
+              caption: '自动分类收藏卡片 + AI 对话检索',
+              variant: 'window',
+            },
+          ],
+        },
+        'haha-planet': {
+          index: '03',
+          title: '喜人星球',
+          kind: '微信小程序',
+          desc: '面向喜剧爱好者的微信小程序——按演员、小队、社团回顾作品，发现同台最多的搭档，收录喜人综艺与播客，并支持一键跳转播放。',
+          tip: '微信小程序搜索「喜人星球」',
+          slides: [
+            {
+              src: './haha-planet/01-cover.webp',
+              alt: '喜人星球封面：小程序搜索喜人星球与首页作品回顾',
+              caption: '作品回顾与喜人主页',
+              variant: 'portrait',
+            },
+            {
+              src: './haha-planet/02-cover.webp',
+              alt: '喜人星球功能 1：按喜人、小队、社团回顾作品',
+              caption: '按喜人、小队、社团回顾作品',
+              variant: 'portrait',
+            },
+            {
+              src: './haha-planet/03-cover.webp',
+              alt: '喜人星球功能 2：一键跳转腾讯视频播放',
+              caption: '一键跳转腾讯视频播放',
+              variant: 'portrait',
+            },
+            {
+              src: './haha-planet/04-promo.webp',
+              alt: '喜人星球功能 3：特辑更新与主题分类',
+              caption: '特辑更新与主题分类',
+              variant: 'portrait',
+            },
+            {
+              src: './haha-planet/05-promo.webp',
+              alt: '喜人星球功能 4：查看同台最多的搭档',
+              caption: '查看同台最多的搭档',
+              variant: 'portrait',
+            },
+            {
+              src: './haha-planet/06-promo.webp',
+              alt: '喜人星球功能 5：收录喜人综艺与播客',
+              caption: '收录喜人综艺与播客',
+              variant: 'portrait',
+            },
+          ],
+        },
+        shinchan: {
+          index: '04',
+          title: '下雨天接人',
+          kind: '像素风网页游戏',
+          desc: '以蜡笔小新经典一集《下雨天接人》剧情为灵感制作的横版像素风小游戏——撑伞躲雨、跳跃越过水洼，去双叶百货接美冴回家。键盘 ←/→ 移动、空格/↓ 撑伞、↑ 跳跃。',
+          cta: {
+            label: '打开网页试玩 ↗',
+            href: '/crayon_shinchan',
+            external: false,
+          },
+          slides: [
+            {
+              src: './shinchan_errands.webp',
+              alt: '下雨天接人：像素风蜡笔小新网页小游戏标题画面',
+              caption: '去双叶百货接美冴回家',
+              variant: 'default',
+            },
+          ],
+        },
+      };
+
+      const grid = document.getElementById('projects-grid');
+      const triggers = Array.from(grid.querySelectorAll('button.project-cell[data-project]'));
+      const allCells = Array.from(grid.querySelectorAll('.project-cell'));
+      const detail = document.getElementById('project-detail');
+      const railLabelEl = document.getElementById('detail-rail-label');
+      const titleEl = document.getElementById('detail-title');
+      const kindEl = document.getElementById('detail-kind');
+      const descEl = document.getElementById('detail-desc');
+      const actionEl = document.getElementById('detail-action');
+      const controlsArea = document.getElementById('detail-controls-area');
+      const stageEl = document.getElementById('detail-stage');
+      const closeBtn = document.getElementById('detail-close');
+
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const mqTablet = matchMedia('(max-width: 860px)');
+      const mqMobile = matchMedia('(max-width: 560px)');
+
+      let activeId = null;
+      let activeSlot = null;
+      let cleanupCarousel = null;
+
+      function getAnchorAndSlot(trigger) {
+        if (mqMobile.matches) {
+          return { anchor: trigger, slot: trigger.dataset.project };
+        }
+        if (mqTablet.matches) {
+          const row = trigger.dataset.rowTablet;
+          const rowCells = triggers.filter((c) => c.dataset.rowTablet === row);
+          return { anchor: rowCells[rowCells.length - 1], slot: `row${row}` };
+        }
+        const row = trigger.dataset.rowDesktop;
+        const rowCells = allCells.filter((c) => c.dataset.rowDesktop === row);
+        return { anchor: rowCells[rowCells.length - 1], slot: `row${row}` };
+      }
+
+      function renderProject(id) {
+        if (cleanupCarousel) {
+          cleanupCarousel();
+          cleanupCarousel = null;
+        }
+
+        const item = PROJECTS[id];
+        railLabelEl.textContent = `${item.index} / Detail`;
+        titleEl.textContent = item.title;
+        kindEl.textContent = item.kind;
+        descEl.textContent = item.desc;
+
+        actionEl.replaceChildren();
+        if (item.cta) {
+          const a = document.createElement('a');
+          a.className = 'detail-cta';
+          a.href = item.cta.href;
+          a.textContent = item.cta.label;
+          if (item.cta.external) {
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
+          actionEl.appendChild(a);
+        } else if (item.tip) {
+          const tip = document.createElement('div');
+          tip.className = 'detail-search-tip';
+          const dot = document.createElement('span');
+          dot.className = 'detail-search-tip__dot';
+          dot.setAttribute('aria-hidden', 'true');
+          const txt = document.createElement('span');
+          txt.textContent = item.tip;
+          tip.append(dot, txt);
+          actionEl.appendChild(tip);
+        }
+
+        controlsArea.replaceChildren();
+        stageEl.replaceChildren();
+
+        const multi = item.slides.length > 1;
+        if (!multi) {
+          const single = item.slides[0];
+          const caption = document.createElement('p');
+          caption.className = 'detail-slide-caption';
+          caption.textContent = single.caption;
+          controlsArea.appendChild(caption);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'carousel-slide';
+          const img = document.createElement('img');
+          img.className = `carousel-slide__img${single.variant === 'window' ? ' carousel-slide__img--window' : ''}`;
+          img.src = single.src;
+          img.alt = single.alt;
+          img.decoding = 'async';
+          wrap.appendChild(img);
+          stageEl.appendChild(wrap);
+          return;
+        }
+
+        /* ── Multi-slide Pillars controls + native scroll-snap carousel ── */
+        const bar = document.createElement('div');
+        bar.className = 'pillars-bar';
+
+        const numNav = document.createElement('nav');
+        numNav.className = 'pillars-numbers';
+        numNav.setAttribute('aria-label', `${item.title}截图编号`);
+
+        bar.appendChild(numNav);
+
+        const captionEl = document.createElement('p');
+        captionEl.className = 'detail-slide-caption';
+        captionEl.textContent = item.slides[0].caption;
+
+        const statusEl = document.createElement('p');
+        statusEl.className = 'visually-hidden';
+        statusEl.setAttribute('role', 'status');
+        statusEl.setAttribute('aria-live', 'polite');
+
+        controlsArea.append(bar, captionEl, statusEl);
+
+        const region = document.createElement('div');
+        region.className = 'detail-carousel';
+        region.setAttribute('role', 'region');
+        region.setAttribute('aria-roledescription', 'carousel');
+        region.setAttribute('aria-label', `${item.title}截图轮播`);
+
+        const track = document.createElement('div');
+        track.className = 'carousel-track';
+        track.tabIndex = 0;
+        track.setAttribute('role', 'group');
+        track.setAttribute('aria-label', '截图列表');
+
+        const slideEls = item.slides.map((s, idx) => {
+          const slide = document.createElement('div');
+          slide.className = 'carousel-slide';
+          slide.setAttribute('role', 'group');
+          slide.setAttribute('aria-roledescription', 'slide');
+          slide.setAttribute('aria-label', `第 ${idx + 1} 张，共 ${item.slides.length} 张`);
+
+          const img = document.createElement('img');
+          img.className = `carousel-slide__img${s.variant === 'portrait' ? ' carousel-slide__img--portrait' : ''}`;
+          img.src = s.src;
+          img.alt = s.alt;
+          img.decoding = 'async';
+          if (idx > 1) img.loading = 'lazy';
+          slide.appendChild(img);
+          track.appendChild(slide);
+          return slide;
+        });
+
+        const markerBtns = item.slides.map((s, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pillar-btn';
+          btn.textContent = String(idx + 1);
+          btn.setAttribute('aria-label', `切换到第 ${idx + 1} 张：${s.caption}`);
+          btn.setAttribute('aria-current', idx === 0 ? 'true' : 'false');
+          numNav.appendChild(btn);
+          return btn;
+        });
+
+        region.appendChild(track);
+        stageEl.appendChild(region);
+
+        /* Carousel controller: scroll-snap source of truth + rAF marker sync + scrollend settle */
+        const total = slideEls.length;
+        let currentIndex = 0;
+        let settledIndex = 0;
+        let pendingTarget = null;
+        let rafId = 0;
+        let fallbackTimer = 0;
+
+        function setMarkerUI(index) {
+          if (index === currentIndex && markerBtns[index].getAttribute('aria-current') === 'true') {
+            return;
+          }
+          currentIndex = index;
+          markerBtns.forEach((btn, i) => {
+            btn.setAttribute('aria-current', i === index ? 'true' : 'false');
+          });
+          captionEl.textContent = item.slides[index].caption;
+        }
+
+        function nearestSlideIndex() {
+          const center = track.scrollLeft + track.clientWidth / 2;
+          let best = 0;
+          let bestDist = Infinity;
+          slideEls.forEach((el, i) => {
+            const elCenter = el.offsetLeft + el.clientWidth / 2;
+            const dist = Math.abs(elCenter - center);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = i;
+            }
+          });
+          return best;
+        }
+
+        function scrollToSlide(targetIdx) {
+          const wrapped = ((targetIdx % total) + total) % total;
+          pendingTarget = wrapped;
+          setMarkerUI(wrapped);
+          const slide = slideEls[wrapped];
+          const delta = slide.offsetLeft - track.scrollLeft;
+          track.scrollBy({
+            left: delta,
+            behavior: reducedMotion.matches ? 'auto' : 'smooth',
+          });
+        }
+
+        function onSettled() {
+          const idx = pendingTarget !== null ? pendingTarget : nearestSlideIndex();
+          pendingTarget = null;
+          setMarkerUI(idx);
+          if (idx !== settledIndex) {
+            settledIndex = idx;
+            statusEl.textContent = `第 ${idx + 1} 张，共 ${total} 张：${item.slides[idx].caption}`;
+          }
+        }
+
+        const hasScrollEnd = 'onscrollend' in window;
+        const onScroll = () => {
+          if (pendingTarget === null && !rafId) {
+            rafId = requestAnimationFrame(() => {
+              rafId = 0;
+              setMarkerUI(nearestSlideIndex());
+            });
+          }
+          if (!hasScrollEnd) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = setTimeout(onSettled, 140);
+          }
+        };
+
+        const onScrollEnd = () => onSettled();
+
+        const onPrev = () => scrollToSlide((pendingTarget ?? currentIndex) - 1);
+        const onNext = () => scrollToSlide((pendingTarget ?? currentIndex) + 1);
+        const onTrackKeydown = (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            onNext();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            onPrev();
+          }
+        };
+
+        markerBtns.forEach((btn, i) => {
+          btn.addEventListener('click', () => scrollToSlide(i));
+        });
+        track.addEventListener('scroll', onScroll, { passive: true });
+        if (hasScrollEnd) track.addEventListener('scrollend', onScrollEnd);
+        track.addEventListener('keydown', onTrackKeydown);
+
+        cleanupCarousel = () => {
+          cancelAnimationFrame(rafId);
+          clearTimeout(fallbackTimer);
+          track.removeEventListener('scroll', onScroll);
+          if (hasScrollEnd) track.removeEventListener('scrollend', onScrollEnd);
+          track.removeEventListener('keydown', onTrackKeydown);
+        };
+      }
+
+      function syncTriggerStates() {
+        triggers.forEach((btn) => {
+          btn.setAttribute('aria-expanded', btn.dataset.project === activeId ? 'true' : 'false');
+        });
+      }
+
+      function openProject(id) {
+        const trigger = triggers.find((b) => b.dataset.project === id);
+        if (!trigger) return;
+
+        if (activeId === id) {
+          closeDetail(false);
+          return;
+        }
+
+        const { anchor, slot } = getAnchorAndSlot(trigger);
+        const alreadyOpenSameSlot = activeId !== null && activeSlot === slot && detail.classList.contains('is-open');
+
+        activeId = id;
+        activeSlot = slot;
+        syncTriggerStates();
+        renderProject(id);
+        grid.dataset.openSlot = slot;
+
+        if (!alreadyOpenSameSlot) {
+          detail.classList.remove('is-open');
+          anchor.after(detail);
+          detail.hidden = false;
+          detail.inert = false;
+          detail.setAttribute('aria-hidden', 'false');
+          // Force frame so grid-template-rows: 0fr -> 1fr animates cleanly
+          void detail.offsetHeight;
+          requestAnimationFrame(() => {
+            if (activeId !== id) return;
+            detail.classList.add('is-open');
+          });
+        }
+
+        if (!reducedMotion.matches) {
+          requestAnimationFrame(() => {
+            detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        }
+      }
+
+      function closeDetail(restoreFocus = true) {
+        if (activeId === null) return;
+        const prevTrigger = triggers.find((b) => b.dataset.project === activeId);
+        activeId = null;
+        activeSlot = null;
+        syncTriggerStates();
+        delete grid.dataset.openSlot;
+
+        detail.classList.remove('is-open');
+        detail.inert = true;
+        detail.setAttribute('aria-hidden', 'true');
+
+        const transitions = detail
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition);
+
+        Promise.allSettled(transitions.map((t) => t.finished)).then(() => {
+          if (activeId === null) {
+            detail.hidden = true;
+          }
+        });
+
+        if (restoreFocus && prevTrigger) {
+          prevTrigger.focus({ preventScroll: true });
+        }
+      }
+
+      triggers.forEach((btn) => {
+        btn.addEventListener('click', () => openProject(btn.dataset.project));
+      });
+
+      closeBtn.addEventListener('click', () => closeDetail(true));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeId !== null) {
+          e.preventDefault();
+          closeDetail(true);
+        }
+      });
+
+      /* Keep inline detail band anchored to the right row if viewport crosses breakpoints */
+      function relocateOnResize() {
+        if (!activeId) return;
+        const trigger = triggers.find((b) => b.dataset.project === activeId);
+        if (!trigger) return;
+        const { anchor, slot } = getAnchorAndSlot(trigger);
+        if (slot !== activeSlot || anchor.nextElementSibling !== detail) {
+          activeSlot = slot;
+          grid.dataset.openSlot = slot;
+          anchor.after(detail);
+        }
+      }
+
+      mqTablet.addEventListener('change', relocateOnResize);
+      mqMobile.addEventListener('change', relocateOnResize);
+    </script>
   </body>
 </html>
