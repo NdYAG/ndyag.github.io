@@ -89,16 +89,16 @@
         z-index: 4;
       }
 
-      .guide-v--left  { grid-column: 2; justify-self: start; }
+      .guide-v--left  { grid-column: 2; justify-self: start; z-index: 6; }
       .guide-v--split { grid-column: 4; justify-self: start; }
-      .guide-v--right { grid-column: 5; justify-self: start; }
+      .guide-v--right { grid-column: 5; justify-self: start; z-index: 6; }
 
       .guide-h {
         block-size: 1px;
         inline-size: 100%;
         background: var(--hairline);
         pointer-events: none;
-        z-index: 4;
+        z-index: 6;
       }
 
       /* Full-bleed horizontal guides (primary band boundaries) */
@@ -183,7 +183,7 @@
         aspect-ratio: 1 / 1;
         display: grid;
         place-items: center;
-        padding: 13% 10% 18%;
+        padding: 7% 7% 13.5%;
         background: var(--surface-light);
         color: inherit;
         font: inherit;
@@ -225,10 +225,20 @@
           color: var(--accent-blue);
         }
 
-        .project-cell:not(.project-cell--empty):hover .shot-frame,
-        .project-cell:not(.project-cell--empty):hover .shot-media,
-        .project-cell:not(.project-cell--empty):hover .shot-window {
+        .project-cell:not(.project-cell--empty):hover .shot-crop {
           transform: translateY(-2px);
+        }
+
+        .project-cell:not(.project-cell--empty):hover .shot-crop--bvs img {
+          transform: scale(1.24);
+        }
+
+        .project-cell:not(.project-cell--empty):hover .shot-crop--ba img {
+          transform: scale(1.32) translate(-5.5%, -2.8%);
+        }
+
+        .project-cell:not(.project-cell--empty):hover .shot-crop--shinchan img {
+          transform: scale(1.05);
         }
 
         .project-cell:not(.project-cell--empty):hover .flat-stack__sheet--left {
@@ -248,7 +258,7 @@
       .project-cell[aria-expanded="true"] {
         background: var(--surface-selected);
         box-shadow: inset 0 0 0 1px var(--accent-blue);
-        z-index: 5;
+        z-index: 7;
       }
 
       .project-cell[aria-expanded="true"] .cell-label {
@@ -259,10 +269,10 @@
       .project-cell:focus-visible {
         outline: 2px solid var(--accent-blue);
         outline-offset: -2px;
-        z-index: 6;
+        z-index: 8;
       }
 
-      /* ── Single-image Project Thumbnails ── */
+      /* ── Single-image Project Thumbnails (Focused Crop Apertures) ── */
       .cell-visual {
         inline-size: 100%;
         block-size: 100%;
@@ -273,58 +283,69 @@
         pointer-events: none;
       }
 
-      .shot-frame {
-        inline-size: 92%;
-        aspect-ratio: 16 / 10;
+      .shot-crop {
+        inline-size: 100%;
+        block-size: auto;
+        max-block-size: 100%;
         background: #ffffff;
         border: 1px solid rgb(30 25 25 / 0.08);
         border-radius: 5px;
         overflow: clip;
         box-shadow:
           0 1px 2px rgb(30 25 25 / 0.06),
-          0 10px 26px -12px rgb(30 25 25 / 0.18);
+          0 10px 26px -12px rgb(30 25 25 / 0.16);
         transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .shot-frame img {
+      .shot-crop img {
         inline-size: 100%;
         block-size: 100%;
         object-fit: cover;
-        object-position: top center;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .shot-media {
-        inline-size: 92%;
-        aspect-ratio: 1280 / 718;
-        border-radius: 4px;
-        overflow: clip;
-        box-shadow:
-          0 1px 2px rgb(30 25 25 / 0.08),
-          0 10px 26px -12px rgb(30 25 25 / 0.22);
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      /* Bilibili Video Summarizer: tall Chrome side-panel silhouette (4:5) */
+      .shot-crop--bvs {
+        inline-size: 72%;
+        aspect-ratio: 4 / 5;
       }
 
-      .shot-media img {
-        inline-size: 100%;
-        block-size: 100%;
-        object-fit: cover;
+      .shot-crop--bvs img {
+        object-position: 0% 0%;
+        transform: scale(1.2);
+        transform-origin: 0% 0%;
       }
 
-      .shot-window {
-        inline-size: 100%;
-        block-size: auto;
-        max-block-size: 100%;
-        object-fit: contain;
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      /* bookmark-agent: desktop macOS app window silhouette (5:4) */
+      .shot-crop--ba {
+        inline-size: 98%;
+        aspect-ratio: 5 / 4;
+      }
+
+      .shot-crop--ba img {
+        object-position: 0% 0%;
+        transform: scale(1.28) translate(-5.5%, -2.8%);
+        transform-origin: 0% 0%;
+      }
+
+      /* 下雨天接人: widescreen pixel-art game viewport (16:10) */
+      .shot-crop--shinchan {
+        inline-size: 96%;
+        aspect-ratio: 16 / 10;
+        border-color: rgb(30 25 25 / 0.1);
+      }
+
+      .shot-crop--shinchan img {
+        object-position: 36% 48%;
       }
 
       /* ── Flat Orthographic Layered Stack (喜人星球) ── */
       .flat-stack {
         position: relative;
-        inline-size: 86%;
-        block-size: 96%;
-        max-inline-size: 230px;
-        max-block-size: 224px;
+        inline-size: 94%;
+        block-size: 98%;
+        max-inline-size: 256px;
+        max-block-size: 248px;
       }
 
       .flat-stack__sheet {
@@ -333,7 +354,6 @@
         block-size: 84%;
         inline-size: auto;
         background: #ffffff;
-        border: 1px solid rgb(30 25 25 / 0.08);
         border-radius: 3px;
         overflow: clip;
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -410,7 +430,6 @@
         opacity: 0;
         background: var(--surface-light);
         position: relative;
-        z-index: 3;
         transition:
           grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
           opacity 0.24s ease;
@@ -466,13 +485,13 @@
         display: none;
       }
 
-      /* Internal horizontal blueprint guides inside the Pillars detail band */
+      /* Internal horizontal blueprint guides inside the Pillars detail band (above .detail-stage z-index: 5) */
       .detail-line {
         block-size: 1px;
         inline-size: 100%;
         background: var(--hairline);
         pointer-events: none;
-        z-index: 3;
+        z-index: 6;
       }
 
       .detail-line--title-top {
@@ -586,15 +605,16 @@
         color: var(--accent-blue);
       }
 
-      /* Left Content Zone (Cols 1–2, Row 4): top controls + bottom editorial description & CTA */
+      /* Left Content Zone (Col 1 = 328px, optimal reading column, aligned to Line 2 & Line 3) */
       .detail-info {
-        grid-column: 2 / 4;
+        grid-column: 2;
         grid-row: 4;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 28px;
-        padding: 18px 36px 18px 16px;
+        gap: 24px;
+        padding: 20px 20px 20px 16px;
+        border-inline-end: 1px solid var(--hairline);
         min-inline-size: 0;
       }
 
@@ -721,14 +741,17 @@
         flex: 0 0 auto;
       }
 
-      /* Right Showcase / Carousel Zone (Col 3, locked strictly to parent track width on #f7f6f5) */
+      /* Right Wide Showcase / Carousel Zone (Cols 2–3 = 656px wide on #f7f6f5)
+         z-index: 5 sits cleanly over the 2/3 vertical guide (.guide-v--split, z-index: 4)
+         while outer rails (.guide-v--left/right, z-index: 6) remain crisp above. */
       .detail-stage {
-        grid-column: 4;
+        grid-column: 3 / 5;
         grid-row: 4;
         position: relative;
+        z-index: 5;
         background: var(--surface-subtle);
         inline-size: 100%;
-        aspect-ratio: 1 / 1;
+        aspect-ratio: 16 / 10;
         overflow: clip;
         min-inline-size: 0;
       }
@@ -736,6 +759,7 @@
       .detail-carousel {
         position: absolute;
         inset: 0;
+        container-type: inline-size;
         min-inline-size: 0;
         min-block-size: 0;
       }
@@ -761,6 +785,12 @@
         display: none;
       }
 
+      /* Peek layout for portrait multi-slide carousels on wide 2/3 desktop stage */
+      .carousel-track--peek {
+        padding-inline: 28cqi;
+        gap: 20px;
+      }
+
       @media (prefers-reduced-motion: no-preference) {
         .carousel-track {
           scroll-behavior: smooth;
@@ -783,7 +813,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: 24px;
+      }
+
+      .carousel-track--peek .carousel-slide {
+        flex: 0 0 44cqi;
+        inline-size: 44cqi;
+        padding: 22px 0;
+        opacity: 0.42;
+        cursor: pointer;
+        transition: opacity 0.24s ease, transform 0.24s ease;
+      }
+
+      .carousel-track--peek .carousel-slide[data-active="true"] {
+        opacity: 1;
+        cursor: default;
       }
 
       .carousel-slide__img {
@@ -792,11 +836,11 @@
         inline-size: auto;
         block-size: auto;
         object-fit: contain;
-        border-radius: 4px;
+        border-radius: 5px;
         background: #ffffff;
         box-shadow:
           0 1px 2px rgb(30 25 25 / 0.08),
-          0 12px 28px -12px rgb(30 25 25 / 0.22);
+          0 14px 32px -12px rgb(30 25 25 / 0.22);
       }
 
       .carousel-slide__img--window {
@@ -809,7 +853,33 @@
         block-size: 100%;
         inline-size: auto;
         max-inline-size: 100%;
-        border: 1px solid rgb(30 25 25 / 0.07);
+      }
+
+      /* Pillars mode (2/3 left breathing info + 1/3 right 1:1 showcase, e.g. 喜人星球) */
+      .detail-band[data-layout="pillars"] .detail-info {
+        grid-column: 2 / 4;
+        padding: 20px 36px 20px 16px;
+        border-inline-end: 0;
+      }
+
+      .detail-band[data-layout="pillars"] .detail-stage {
+        grid-column: 4;
+        z-index: 3;
+        /* 4:5 on 1 column equals 16:10 on 2 columns (height = 1.25 × col width = 410px) */
+        aspect-ratio: 4 / 5;
+      }
+
+      .detail-band[data-layout="pillars"] .carousel-track--peek {
+        padding-inline: 0;
+        gap: 0;
+      }
+
+      .detail-band[data-layout="pillars"] .carousel-track--peek .carousel-slide {
+        flex: 0 0 100%;
+        inline-size: 100%;
+        padding: 20px;
+        opacity: 1;
+        cursor: default;
       }
 
       /* ── Subtle Bottom Annotation Link ── */
@@ -915,13 +985,29 @@
           grid-column: 3;
         }
 
-        .detail-info {
+        .detail-info,
+        .detail-band[data-layout="pillars"] .detail-info {
           grid-column: 2;
           padding: 16px 20px 16px 14px;
+          border-inline-end: 0;
         }
 
-        .detail-stage {
+        .detail-stage,
+        .detail-band[data-layout="pillars"] .detail-stage {
           grid-column: 3;
+          aspect-ratio: 1 / 1;
+        }
+
+        .carousel-track--peek {
+          padding-inline: 0;
+          gap: 0;
+        }
+
+        .carousel-track--peek .carousel-slide {
+          flex: 0 0 100%;
+          inline-size: 100%;
+          padding: 18px;
+          opacity: 1;
         }
       }
 
@@ -1027,7 +1113,8 @@
         .detail-line--body-top { grid-row: 5; }
         .detail-line--body-bot { grid-row: 6; }
 
-        .detail-stage {
+        .detail-stage,
+        .detail-band[data-layout="pillars"] .detail-stage {
           grid-column: 2;
           grid-row: 5;
           aspect-ratio: 4 / 3;
@@ -1035,7 +1122,8 @@
           border-block-end: 1px solid var(--hairline);
         }
 
-        .detail-info {
+        .detail-info,
+        .detail-band[data-layout="pillars"] .detail-info {
           grid-column: 2;
           grid-row: 6;
           padding: 16px 12px;
@@ -1052,14 +1140,14 @@
       @media (prefers-reduced-motion: reduce) {
         .project-cell,
         .cell-label,
-        .shot-frame,
-        .shot-media,
-        .shot-window,
+        .shot-crop,
+        .shot-crop img,
         .flat-stack__sheet,
         .footer-link,
         .detail-band,
         .detail-close,
         .pillar-btn,
+        .carousel-slide,
         .detail-cta {
           transition: none !important;
         }
@@ -1101,7 +1189,7 @@
           aria-controls="project-detail"
         >
           <div class="cell-visual">
-            <div class="shot-frame">
+            <div class="shot-crop shot-crop--bvs">
               <img
                 src="./bilibili-video-summarizer/bilibili_video_summarizer.webp"
                 alt="Bilibili Video Summarizer 扩展界面，展示视频总览与分段时间戳总结"
@@ -1129,15 +1217,16 @@
           aria-controls="project-detail"
         >
           <div class="cell-visual">
-            <img
-              class="shot-window"
-              src="./bookmark-agent-screenshot.webp"
-              alt="bookmark-agent 界面，左侧为自动分类的收藏卡片，右侧为 AI 对话检索助手"
-              width="640"
-              height="416"
-              fetchpriority="high"
-              decoding="async"
-            >
+            <div class="shot-crop shot-crop--ba">
+              <img
+                src="./bookmark-agent-screenshot.webp"
+                alt="bookmark-agent 界面，左侧为自动分类的收藏卡片，右侧为 AI 对话检索助手"
+                width="640"
+                height="416"
+                fetchpriority="high"
+                decoding="async"
+              >
+            </div>
           </div>
           <span class="cell-label">
             <span class="cell-label__name">bookmark-agent</span>
@@ -1204,7 +1293,7 @@
           aria-controls="project-detail"
         >
           <div class="cell-visual">
-            <div class="shot-media">
+            <div class="shot-crop shot-crop--shinchan">
               <img
                 src="./shinchan_errands.webp"
                 alt="下雨天接人：像素风蜡笔小新网页小游戏标题画面"
@@ -1325,6 +1414,7 @@
         },
         'haha-planet': {
           index: '03',
+          layout: 'pillars',
           title: '喜人星球',
           kind: '微信小程序',
           desc: '面向喜剧爱好者的微信小程序——按演员、小队、社团回顾作品，发现同台最多的搭档，收录喜人综艺与播客，并支持一键跳转播放。',
@@ -1431,6 +1521,7 @@
         }
 
         const item = PROJECTS[id];
+        detail.dataset.layout = item.layout ?? 'wide';
         railLabelEl.textContent = `${item.index} / Detail`;
         titleEl.textContent = item.title;
         kindEl.textContent = item.kind;
@@ -1510,7 +1601,8 @@
         region.setAttribute('aria-label', `${item.title}截图轮播`);
 
         const track = document.createElement('div');
-        track.className = 'carousel-track';
+        const isPortraitDeck = item.slides.every((s) => s.variant === 'portrait');
+        track.className = `carousel-track${isPortraitDeck ? ' carousel-track--peek' : ''}`;
         track.tabIndex = 0;
         track.setAttribute('role', 'group');
         track.setAttribute('aria-label', '截图列表');
@@ -1518,6 +1610,7 @@
         const slideEls = item.slides.map((s, idx) => {
           const slide = document.createElement('div');
           slide.className = 'carousel-slide';
+          slide.dataset.active = idx === 0 ? 'true' : 'false';
           slide.setAttribute('role', 'group');
           slide.setAttribute('aria-roledescription', 'slide');
           slide.setAttribute('aria-label', `第 ${idx + 1} 张，共 ${item.slides.length} 张`);
@@ -1563,6 +1656,9 @@
           markerBtns.forEach((btn, i) => {
             btn.setAttribute('aria-current', i === index ? 'true' : 'false');
           });
+          slideEls.forEach((el, i) => {
+            el.dataset.active = i === index ? 'true' : 'false';
+          });
           captionEl.textContent = item.slides[index].caption;
         }
 
@@ -1586,9 +1682,10 @@
           pendingTarget = wrapped;
           setMarkerUI(wrapped);
           const slide = slideEls[wrapped];
-          const delta = slide.offsetLeft - track.scrollLeft;
+          const slideCenter = slide.offsetLeft + slide.clientWidth / 2;
+          const targetScrollLeft = slideCenter - track.clientWidth / 2;
           track.scrollBy({
-            left: delta,
+            left: targetScrollLeft - track.scrollLeft,
             behavior: reducedMotion.matches ? 'auto' : 'smooth',
           });
         }
@@ -1633,6 +1730,11 @@
 
         markerBtns.forEach((btn, i) => {
           btn.addEventListener('click', () => scrollToSlide(i));
+        });
+        slideEls.forEach((slide, i) => {
+          slide.addEventListener('click', () => {
+            if (i !== currentIndex) scrollToSlide(i);
+          });
         });
         track.addEventListener('scroll', onScroll, { passive: true });
         if (hasScrollEnd) track.addEventListener('scrollend', onScrollEnd);
