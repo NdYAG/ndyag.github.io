@@ -6,6 +6,11 @@
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#ffffff">
     <title>Projects — Tools, games, &amp; apps</title>
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-reveal');
+      }
+    </script>
     <style>
       :root {
         interpolate-size: allow-keywords;
@@ -20,6 +25,10 @@
         --accent-blue: #0061fe;
         --annotation: #5f9dff;
         --hairline: #c5dbff;
+
+        --ease-line: cubic-bezier(0.4, 0, 0.1, 1);
+        --ease-decel: cubic-bezier(0.2, 0.1, 0, 1);
+        --ease-enter: cubic-bezier(0.2, 0.7, 0.45, 1);
 
         --font-display: "Helvetica Neue", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
         --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
@@ -85,6 +94,7 @@
         inline-size: 1px;
         block-size: 100%;
         background: var(--hairline);
+        transform-origin: top;
         pointer-events: none;
         z-index: 4;
       }
@@ -97,6 +107,7 @@
         block-size: 1px;
         inline-size: 100%;
         background: var(--hairline);
+        transform-origin: left;
         pointer-events: none;
         z-index: 6;
       }
@@ -119,6 +130,7 @@
         grid-column: 1 / -1;
         grid-row: 4;
         align-self: start;
+        transform-origin: right;
       }
 
       .guide-h--grid-bot {
@@ -195,20 +207,40 @@
         transition: background-color 0.2s ease, box-shadow 0.2s ease;
       }
 
-      .project-cell[data-col-desktop="1"] { grid-column: 2; }
-      .project-cell[data-col-desktop="2"] {
-        grid-column: 3;
-        border-inline-start: 1px solid var(--hairline);
+      /* Local internal cell dividers as 1px pseudo-elements so they draw in sync with outer guides */
+      .project-cell::before,
+      .project-cell::after {
+        position: absolute;
+        background: var(--hairline);
+        pointer-events: none;
+        z-index: 2;
+        transition: opacity 0.18s ease;
       }
+
+      .project-cell::before {
+        inset-inline: 0;
+        inset-block-start: 0;
+        block-size: 1px;
+        transform-origin: left;
+      }
+
+      .project-cell::after {
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: 1px;
+        transform-origin: top;
+      }
+
+      .project-cell[data-col-desktop="1"] { grid-column: 2; }
+      .project-cell[data-col-desktop="2"] { grid-column: 3; }
+      .project-cell[data-col-desktop="2"]::after { content: ""; }
       .project-cell[data-col-desktop="3"] { grid-column: 4; }
 
       /* Local internal horizontal divider between row 1 and row 2 (suppressed when detail band sits between them) */
-      .project-cell[data-row-desktop="2"] {
-        border-block-start: 1px solid var(--hairline);
-      }
+      .project-cell[data-row-desktop="2"]::before { content: ""; }
 
-      .projects-grid[data-open-slot="row1"] .project-cell[data-row-desktop="2"] {
-        border-block-start-color: transparent;
+      .projects-grid[data-open-slot="row1"] .project-cell[data-row-desktop="2"]::before {
+        opacity: 0;
       }
 
       .project-cell--empty {
@@ -259,6 +291,11 @@
         background: var(--surface-selected);
         box-shadow: inset 0 0 0 1px var(--accent-blue);
         z-index: 7;
+      }
+
+      .project-cell[aria-expanded="true"]::before,
+      .project-cell[aria-expanded="true"]::after {
+        opacity: 0;
       }
 
       .project-cell[aria-expanded="true"] .cell-label {
@@ -945,26 +982,15 @@
           grid-column: 2 / 4;
         }
 
-        .project-cell[data-col-tablet="1"] {
-          grid-column: 2;
-          border-inline-start: 0;
-        }
+        .project-cell[data-col-tablet="1"] { grid-column: 2; }
+        .project-cell[data-col-tablet="2"] { grid-column: 3; }
 
-        .project-cell[data-col-tablet="2"] {
-          grid-column: 3;
-          border-inline-start: 0;
-        }
+        .project-cell[data-col-desktop="2"]::after { content: none; }
+        .project-cell[data-row-desktop="2"]::before { content: none; }
+        .project-cell[data-row-tablet="2"]::before { content: ""; }
 
-        .project-cell[data-row-desktop="2"] {
-          border-block-start: 0;
-        }
-
-        .project-cell[data-row-tablet="2"] {
-          border-block-start: 1px solid var(--hairline);
-        }
-
-        .projects-grid[data-open-slot="row1"] .project-cell[data-row-tablet="2"] {
-          border-block-start-color: transparent;
+        .projects-grid[data-open-slot="row1"] .project-cell[data-row-tablet="2"]::before {
+          opacity: 0;
         }
 
         .project-cell--empty {
@@ -1068,16 +1094,19 @@
         .project-cell[data-col-desktop],
         .project-cell[data-col-tablet] {
           grid-column: 2;
-          border-inline-start: 0;
-          border-block-start: 1px solid var(--hairline);
         }
 
-        .project-cell:first-child {
-          border-block-start: 0;
+        .project-cell[data-col-desktop]::before,
+        .project-cell[data-col-tablet]::before {
+          content: "";
         }
 
-        .projects-grid[data-open-slot] .detail-band.is-open + .project-cell {
-          border-block-start-color: transparent;
+        .project-cell:first-child::before {
+          content: none;
+        }
+
+        .projects-grid[data-open-slot] .detail-band.is-open + .project-cell::before {
+          opacity: 0;
         }
 
         .detail-band__canvas {
@@ -1137,8 +1166,101 @@
         }
       }
 
+      /* ── Entrance Choreography (opt-in when motion is allowed) ── */
+      @keyframes guide-draw-v {
+        from { transform: scaleY(0); }
+        to   { transform: scaleY(1); }
+      }
+
+      @keyframes guide-draw-h {
+        from { transform: scaleX(0); }
+        to   { transform: scaleX(1); }
+      }
+
+      @keyframes blueprint-fade {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .guide-v {
+          animation: guide-draw-v 0.88s var(--ease-line) var(--draw-delay, 0ms) both;
+        }
+
+        .guide-v--left  { --draw-delay: 0ms; }
+        .guide-v--split { --draw-delay: 115ms; }
+        .guide-v--right { --draw-delay: 230ms; }
+
+        .guide-h {
+          animation: guide-draw-h 0.86s var(--ease-line) var(--draw-delay, 0ms) both;
+        }
+
+        .guide-h--title-top { --draw-delay: 120ms; }
+        .guide-h--title-bot { --draw-delay: 225ms; }
+        .guide-h--grid-top  { --draw-delay: 330ms; }
+        .guide-h--grid-bot  { --draw-delay: 435ms; }
+
+        /* Internal cell dividers sweep in once the outer blueprint frame takes shape */
+        .project-cell::after {
+          animation: guide-draw-v 0.52s var(--ease-line) var(--cell-v-delay, 410ms) both;
+        }
+
+        .project-cell::before {
+          animation: guide-draw-h 0.48s var(--ease-line) var(--cell-h-delay, 440ms) both;
+        }
+
+        .project-cell[data-col-desktop="2"][data-row-desktop="1"] { --cell-v-delay: 410ms; }
+        .project-cell[data-col-desktop="2"][data-row-desktop="2"] { --cell-v-delay: 560ms; }
+
+        .project-cell[data-row-desktop="2"][data-col-desktop="1"] { --cell-h-delay: 440ms; }
+        .project-cell[data-row-desktop="2"][data-col-desktop="2"] { --cell-h-delay: 560ms; }
+        .project-cell[data-row-desktop="2"][data-col-desktop="3"] { --cell-h-delay: 680ms; }
+
+        @media (max-width: 860px) {
+          .project-cell[data-row-tablet="2"][data-col-tablet="1"] { --cell-h-delay: 440ms; }
+          .project-cell[data-row-tablet="2"][data-col-tablet="2"] { --cell-h-delay: 580ms; }
+        }
+
+        @media (max-width: 560px) {
+          .project-cell[data-project="bookmark-agent"] { --cell-h-delay: 410ms; }
+          .project-cell[data-project="haha-planet"]    { --cell-h-delay: 520ms; }
+          .project-cell[data-project="shinchan"]       { --cell-h-delay: 630ms; }
+        }
+
+        .section-annotation {
+          animation: blueprint-fade 0.45s var(--ease-enter) 280ms both;
+        }
+
+        .project-cell .cell-label {
+          animation: blueprint-fade 0.45s var(--ease-enter) var(--label-delay, 430ms) both;
+        }
+
+        .project-cell[data-project="bvs"]            { --label-delay: 430ms; }
+        .project-cell[data-project="bookmark-agent"] { --label-delay: 505ms; }
+        .project-cell[data-project="haha-planet"]    { --label-delay: 580ms; }
+        .project-cell[data-project="shinchan"]       { --label-delay: 655ms; }
+
+        .footer-note {
+          animation: blueprint-fade 0.48s var(--ease-enter) 740ms both;
+        }
+
+        /* Project thumbnails wait for image decode + choreography gate, then fade in */
+        html.js-reveal .project-cell .cell-visual {
+          transition:
+            opacity 0.56s var(--ease-enter),
+            transform 0.62s var(--ease-decel);
+        }
+
+        html.js-reveal .project-cell:not(.is-media-ready) .cell-visual {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .project-cell,
+        .project-cell::before,
+        .project-cell::after,
         .cell-label,
         .shot-crop,
         .shot-crop img,
@@ -1849,6 +1971,53 @@
 
       mqTablet.addEventListener('change', relocateOnResize);
       mqMobile.addEventListener('change', relocateOnResize);
+
+      /* ── Image-gated reveal for grid visuals (per-cell decode + choreography gate) ── */
+      function waitForImage(img) {
+        const finishDecode = () =>
+          typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+
+        if (img.complete) {
+          return img.naturalWidth > 0 ? finishDecode() : Promise.resolve();
+        }
+
+        return new Promise((resolve) => {
+          const done = () => finishDecode().then(resolve);
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', () => resolve(), { once: true });
+        });
+      }
+
+      function initMediaReveal() {
+        if (!document.documentElement.classList.contains('js-reveal')) {
+          triggers.forEach((cell) => cell.classList.add('is-media-ready'));
+          return;
+        }
+
+        const startTime = performance.now();
+        const BASE_GATE_MS = 450;
+        const STAGGER_MS = 85;
+        const FAILSAFE_MS = 3000;
+
+        triggers.forEach((cell, idx) => {
+          const imgs = Array.from(cell.querySelectorAll('img'));
+          const allLoaded = Promise.all(imgs.map(waitForImage));
+          const failsafe = new Promise((resolve) => setTimeout(resolve, FAILSAFE_MS));
+          const gateMs = BASE_GATE_MS + idx * STAGGER_MS;
+          const minGate = new Promise((resolve) => {
+            const remaining = Math.max(0, gateMs - (performance.now() - startTime));
+            setTimeout(resolve, remaining);
+          });
+
+          Promise.all([Promise.race([allLoaded, failsafe]), minGate]).then(() => {
+            requestAnimationFrame(() => {
+              cell.classList.add('is-media-ready');
+            });
+          });
+        });
+      }
+
+      initMediaReveal();
     </script>
   </body>
 </html>
